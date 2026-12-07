@@ -12,7 +12,6 @@ import {
   Minimize2,
   Play,
   RefreshCw,
-  ShieldAlert,
   Star,
   Tv,
 } from 'lucide-react';
@@ -26,8 +25,10 @@ import {
   tmdbService,
 } from '../services/tmdb';
 import {
-  buildVidFastEmbedUrl,
+  buildServerEmbedUrl,
   parseVidFastMessage,
+  STREAM_SERVERS,
+  type StreamServerId,
   validatePlaybackParams,
   VIDFAST_IFRAME_ALLOW,
 } from '../services/videoProviders';
@@ -88,6 +89,7 @@ export function WatchPage({
   const [seasonDetail, setSeasonDetail] = useState<TmdbSeasonDetail | null>(null);
   const [loadingSeason, setLoadingSeason] = useState(false);
 
+  const [activeServer, setActiveServer] = useState<StreamServerId>('vidfast');
   const [playerStatus, setPlayerStatus] = useState<PlayerStatus>('loading');
   const [playerErrorText, setPlayerErrorText] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
@@ -105,6 +107,7 @@ export function WatchPage({
   }, [tmdbId, mediaType, selectedSeason, selectedEpisode]);
 
   useEffect(() => {
+    setActiveServer('vidfast');
     if (mediaType === 'tv') {
       setSelectedSeason(seasonNumber >= 1 ? seasonNumber : 1);
       setSelectedEpisode(episodeNumber >= 1 ? episodeNumber : 1);
@@ -129,8 +132,8 @@ export function WatchPage({
     if (!paramCheck.ok) {
       return { ok: false as const, error: paramCheck.error };
     }
-    return buildVidFastEmbedUrl(paramCheck.data);
-  }, [paramCheck]);
+    return buildServerEmbedUrl(activeServer, paramCheck.data);
+  }, [paramCheck, activeServer]);
 
   const loadMetadata = async () => {
     if (!paramCheck.ok) {
@@ -239,6 +242,15 @@ export function WatchPage({
 
     return () => window.clearTimeout(timer);
   }, [embedResolution, retryNonce]);
+
+  // Auto-switch from VidFast to VidEasy if VidFast times out
+  useEffect(() => {
+    if (playerStatus === 'timeout' && activeServer === 'vidfast') {
+      setActiveServer('videasy');
+      setPlayerStatus('loading');
+      setRetryNonce((n) => n + 1);
+    }
+  }, [playerStatus, activeServer]);
 
   useEffect(() => {
     const handleFsChange = () => {
@@ -550,8 +562,14 @@ export function WatchPage({
               allowFullScreen
               onLoad={() => setPlayerStatus('loaded')}
               onError={() => {
-                setPlayerStatus('error');
-                setPlayerErrorText('The video player failed to load in this frame.');
+                if (activeServer === 'vidfast') {
+                  setActiveServer('videasy');
+                  setPlayerStatus('loading');
+                  setRetryNonce((n) => n + 1);
+                } else {
+                  setPlayerStatus('error');
+                  setPlayerErrorText('The video player failed to load in this frame.');
+                }
               }}
             />
           )}
@@ -640,6 +658,28 @@ export function WatchPage({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            <div className="inline-flex items-center p-0.5 rounded-xl bg-white/10">
+              {STREAM_SERVERS.map((srv) => (
+                <button
+                  key={srv.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveServer(srv.id);
+                    setPlayerStatus('loading');
+                    setPlayerErrorText(null);
+                    setRetryNonce((n) => n + 1);
+                  }}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    activeServer === srv.id
+                      ? 'bg-[#E50914] text-white'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {srv.label}
+                </button>
+              ))}
+            </div>
+
             {mediaType === 'tv' && (
               <>
                 <button
@@ -706,23 +746,6 @@ export function WatchPage({
           </div>
         </div>
       </section>
-
-      {/* Cross-origin & Provider Rights Transparency Notice */}
-      {embedResolution.ok && (
-        <div className="rounded-2xl glass-card px-4 py-3 flex items-start gap-3 text-xs text-slate-600 dark:text-slate-400">
-          <ShieldAlert className="w-4 h-4 text-[#E50914] shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            External playback is served via VidFast (<span className="font-mono">vidfast.vc</span>). Availability varies by title and licensing rights. If playback does not start, click{' '}
-            <button
-              onClick={handleRetryPlayer}
-              className="font-semibold text-[#E50914] hover:underline cursor-pointer"
-            >
-              Retry
-            </button>{' '}
-            or view the official trailer below.
-          </p>
-        </div>
-      )}
 
       {/* Title Metadata Overview */}
       {detailsError ? (

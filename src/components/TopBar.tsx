@@ -18,7 +18,8 @@ import { markAllNotificationsRead, markNotificationRead } from '../services/cine
 import { getMediaTitle, getMediaYear, getTmdbImageUrl, tmdbService } from '../services/tmdb';
 import type { MediaType, NavPage, TmdbMediaItem } from '../types/cineverse';
 import { MediaImage } from './MediaImage';
-import { IconBellGlass, IconMessages, IconSearchGlass } from './CineIcons';
+import { IconBellGlass, IconSearchGlass } from './CineIcons';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface TopBarProps {
   canGoBack: boolean;
@@ -74,7 +75,6 @@ export function TopBar({
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   const unreadNotifs = notifications.filter((n) => !n.read);
-  const unreadMessages = notifications.filter((n) => !n.read && n.type === 'message').length;
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -466,17 +466,8 @@ export function TopBar({
             </AnimatePresence>
           </div>
 
-          {/* Messages */}
-          <button
-            onClick={() => (user ? onNavigate('messages') : onOpenAuth())}
-            aria-label="Messages"
-            className="relative w-9 h-9 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <IconMessages className="w-[18px] h-[18px]" />
-            {unreadMessages > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#E50914]" />
-            )}
-          </button>
+          {/* Chrome / PWA Install Button */}
+          <PWAInstallButton />
 
           {/* User Profile Pill / Trigger */}
           {user && profile ? (

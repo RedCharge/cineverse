@@ -11,6 +11,7 @@ import { CreatePartyModal } from './components/CreatePartyModal';
 import { ChallengesModal } from './components/ChallengesModal';
 import { PersonModal } from './components/PersonModal';
 import { TmdbAttributionFooter } from './components/TmdbStatusBanner';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { BrowsePage } from './pages/BrowsePage';
 import { DiscoverPage } from './pages/DiscoverPage';
 import { MoviesPage } from './pages/MoviesPage';
@@ -425,6 +426,7 @@ function CineVerseShell() {
         onClose={() => setPersonModalId(null)}
         onSelectMedia={openMediaDetails}
       />
+      <OfflineIndicator />
     </div>
   );
 }

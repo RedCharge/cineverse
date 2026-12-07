@@ -14,7 +14,20 @@ export interface VidFastTelemetry {
   eventName?: string;
 }
 
+export type StreamServerId = 'vidfast' | 'videasy';
+
+export interface StreamServerOption {
+  id: StreamServerId;
+  label: string;
+}
+
+export const STREAM_SERVERS: StreamServerOption[] = [
+  { id: 'vidfast', label: 'VidFast' },
+  { id: 'videasy', label: 'VidEasy' },
+];
+
 export const VIDFAST_ORIGIN = 'https://vidfast.vc';
+export const VIDEASY_ORIGIN = 'https://player.videasy.net';
 export const VIDFAST_IFRAME_ALLOW =
   'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share';
 
@@ -84,43 +97,57 @@ export function validatePlaybackParams(input: {
   };
 }
 
-export function buildVidFastEmbedUrl(input: {
-  mediaType: MediaType;
-  tmdbId: number;
-  seasonNumber?: number;
-  episodeNumber?: number;
-}): { ok: true; embedUrl: string; params: ValidatedPlaybackParams } | { ok: false; error: string } {
+export function buildServerEmbedUrl(
+  server: StreamServerId,
+  input: {
+    mediaType: MediaType;
+    tmdbId: number;
+    seasonNumber?: number;
+    episodeNumber?: number;
+  },
+): { ok: true; embedUrl: string; params: ValidatedPlaybackParams; server: StreamServerId } | { ok: false; error: string } {
   const validation = validatePlaybackParams(input);
   if (validation.ok === false) {
     return { ok: false, error: validation.error };
   }
 
   const { mediaType, tmdbId, seasonNumber, episodeNumber } = validation.data;
+  const origin = server === 'videasy' ? VIDEASY_ORIGIN : VIDFAST_ORIGIN;
   const rawUrl =
     mediaType === 'tv'
-      ? `${VIDFAST_ORIGIN}/tv/${tmdbId}/${seasonNumber}/${episodeNumber}`
-      : `${VIDFAST_ORIGIN}/movie/${tmdbId}`;
+      ? `${origin}/tv/${tmdbId}/${seasonNumber}/${episodeNumber}`
+      : `${origin}/movie/${tmdbId}`;
 
   try {
     const parsed = new URL(rawUrl);
-    if (parsed.protocol !== 'https:' || parsed.origin !== VIDFAST_ORIGIN) {
+    if (parsed.protocol !== 'https:' || parsed.origin !== origin) {
       return { ok: false, error: 'Playback URL failed HTTPS origin validation.' };
     }
     return {
       ok: true,
       embedUrl: parsed.toString(),
       params: validation.data,
+      server,
     };
   } catch {
-    return { ok: false, error: 'Unable to construct VidFast playback URL.' };
+    return { ok: false, error: 'Unable to construct playback URL.' };
   }
 }
 
+export function buildVidFastEmbedUrl(input: {
+  mediaType: MediaType;
+  tmdbId: number;
+  seasonNumber?: number;
+  episodeNumber?: number;
+}): { ok: true; embedUrl: string; params: ValidatedPlaybackParams } | { ok: false; error: string } {
+  return buildServerEmbedUrl('vidfast', input);
+}
+
 /**
- * Parses optional postMessage progress updates strictly from https://vidfast.vc.
+ * Parses optional postMessage progress updates from VidFast or VidEasy.
  */
 export function parseVidFastMessage(event: MessageEvent): VidFastTelemetry | null {
-  if (event.origin !== VIDFAST_ORIGIN) return null;
+  if (event.origin !== VIDFAST_ORIGIN && event.origin !== VIDEASY_ORIGIN) return null;
 
   let rawData: unknown = event.data;
   if (typeof rawData === 'string') {
