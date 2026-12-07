@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
@@ -135,8 +135,20 @@ function CineVerseShell() {
 
   const [activeParty, setActiveParty] = useState<WatchPartyItem | null>(null);
   const [activeChatFriendUid, setActiveChatFriendUid] = useState<string | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
 
-  React.useEffect(() => {
+  const scrollToPageTop = () => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  };
+
+  useEffect(() => {
     const handlePopState = () => {
       const parsed = parseRouteFromLocation();
       setNavStack((prev) => {
@@ -148,6 +160,17 @@ function CineVerseShell() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    scrollToPageTop();
+  }, [
+    current.page,
+    current.mediaId,
+    current.mediaType,
+    current.seasonNumber,
+    current.episodeNumber,
+    activeParty?.id,
+  ]);
 
   React.useEffect(() => {
     if (current.page !== 'details' && current.page !== 'watch') {
@@ -261,7 +284,7 @@ function CineVerseShell() {
       />
 
       {/* Frosted Glass Application Shell */}
-      <div className="relative z-10 w-full max-w-[1480px] min-h-screen sm:min-h-[calc(100vh-2.5rem)] sm:rounded-[30px] bg-white/58 dark:bg-[#13151C]/72 backdrop-blur-2xl shadow-[0_24px_64px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.65)] border border-white/75 dark:border-white/[0.08] overflow-hidden flex">
+      <div className="relative z-10 w-full max-w-[1480px] min-h-screen sm:min-h-[calc(100vh-2.5rem)] sm:rounded-[30px] bg-white/62 dark:bg-[#101218]/64 backdrop-blur-2xl shadow-[0_24px_64px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.65)] border border-white/75 dark:border-white/[0.08] overflow-hidden flex">
         <Sidebar
           activePage={current.page}
           onNavigate={navigatePage}
@@ -286,8 +309,8 @@ function CineVerseShell() {
             onOpenAuth={() => setAuthModalOpen(true)}
           />
 
-          <main className="flex-1 overflow-y-auto cine-scroll px-4 sm:px-7 py-6">
-            <AnimatePresence mode="wait">
+          <main ref={mainRef} className="flex-1 overflow-y-auto cine-scroll px-4 sm:px-7 py-6">
+            <AnimatePresence mode="wait" onExitComplete={scrollToPageTop}>
               <motion.div
                 key={`${current.page}_${current.mediaId || ''}_${current.mediaType || ''}`}
                 initial={{ opacity: 0, y: 8 }}

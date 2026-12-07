@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { ThemeMode } from '../types/cineverse';
 
 interface ThemeContextValue {
@@ -9,6 +10,20 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = 'cineverse_theme';
+
+function applyThemeClass(mode: ThemeMode) {
+  const root = document.documentElement;
+  if (mode === 'dark') {
+    root.classList.add('dark');
+  } else {
+    root.classList.remove('dark');
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, mode);
+  } catch {
+    // ignore
+  }
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
@@ -21,22 +36,93 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return 'dark';
   });
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // ignore
-    }
-  }, [theme]);
+  const themeRef = useRef<ThemeMode>(theme);
+  const cleanupTimerRef = useRef<number | null>(null);
 
-  const setTheme = (next: ThemeMode) => setThemeState(next);
-  const toggleTheme = () => setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  useEffect(() => {
+    applyThemeClass(themeRef.current);
+    return () => {
+      if (cleanupTimerRef.current !== null) {
+        window.clearTimeout(cleanupTimerRef.current);
+      }
+      document.documentElement.classList.remove('no-theme-transitions');
+    };
+  }, []);
+
+  const commitTheme = useCallback((next: ThemeMode) => {
+    if (next === themeRef.current) return;
+    themeRef.current = next;
+
+    const root = document.documentElement;
+    if (cleanupTimerRef.current !== null) {
+      window.clearTimeout(cleanupTimerRef.current);
+      cleanupTimerRef.current = null;
+    }
+
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => {
+        ready: Promise<void>;
+        finished: Promise<void>;
+      };
+    };
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+    // Suppress CSS transition-* properties while capturing & rendering the theme change
+    // so glass cards, icons, and backgrounds never lag or flash asynchronously.
+    root.classList.add('no-theme-transitions');
+
+    if (typeof doc.startViewTransition === 'function' && !prefersReducedMotion) {
+      try {
+        const transition = doc.startViewTransition(() => {
+          applyThemeClass(next);
+          flushSync(() => {
+            setThemeState(next);
+          });
+          // Force layout/style flush inside the View Transition snapshot
+          void root.offsetHeight;
+        });
+
+        cleanupTimerRef.current = window.setTimeout(() => {
+          root.classList.remove('no-theme-transitions');
+          cleanupTimerRef.current = null;
+        }, 450);
+
+        transition.finished
+          .catch(() => {
+            // ignore aborted view transition
+          })
+          .finally(() => {
+            if (cleanupTimerRef.current !== null) {
+              window.clearTimeout(cleanupTimerRef.current);
+              cleanupTimerRef.current = null;
+            }
+            root.classList.remove('no-theme-transitions');
+          });
+        return;
+      } catch {
+        // Fallback if startViewTransition throws in an inactive document
+      }
+    }
+
+    applyThemeClass(next);
+    setThemeState(next);
+    void root.offsetHeight;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove('no-theme-transitions');
+      });
+    });
+  }, []);
+
+  const setTheme = useCallback((next: ThemeMode) => commitTheme(next), [commitTheme]);
+  const toggleTheme = useCallback(
+    () => commitTheme(themeRef.current === 'dark' ? 'light' : 'dark'),
+    [commitTheme],
+  );
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

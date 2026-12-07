@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BookmarkCheck,
   BookmarkPlus,
@@ -405,18 +406,41 @@ export function DetailsPage({
 
   const title = getMediaTitle(details);
   const year = getMediaYear(details);
+  const ambientBackdropUrl = getTmdbImageUrl(
+    details.backdrop_path || details.poster_path,
+    'w1280',
+  );
 
   return (
     <div className="space-y-10">
-      {/* Cinematic Backdrop + Poster Header */}
-      <section className="relative rounded-[26px] overflow-hidden bg-[#141519] shadow-xl ring-1 ring-white/30 dark:ring-white/10">
+      {/* Ambient Dark-Mode Frosted Movie Backdrop behind Glass UI */}
+      {ambientBackdropUrl &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-[1] overflow-hidden opacity-0 dark:opacity-100 transition-opacity duration-500"
+          >
+            <img
+              src={ambientBackdropUrl}
+              alt=""
+              className="w-full h-full object-cover scale-110 blur-2xl opacity-55"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#090A0F]/45 via-[#090A0F]/55 to-[#090A0F]/85" />
+          </div>,
+          document.body,
+        )}
+
+      {/* Cinematic Frosted Glass Backdrop + Poster Header */}
+      <section className="relative rounded-[26px] overflow-hidden bg-[#141519]/75 backdrop-blur-2xl shadow-2xl ring-1 ring-white/35 dark:ring-white/15">
         <div className="absolute inset-0">
           <MediaImage
-            src={getTmdbImageUrl(details.backdrop_path || details.poster_path, 'w1280')}
+            src={ambientBackdropUrl}
             alt={title}
-            className="w-full h-full object-cover opacity-55"
+            className="w-full h-full object-cover opacity-70"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#121318] via-[#121318]/75 to-black/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0D0F16]/90 via-[#10131C]/50 to-black/20 backdrop-blur-[2px]" />
+          <div className="hidden dark:block absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0D0F16]/80 via-[#0D0F16]/40 to-transparent backdrop-blur-md" />
         </div>
 
         <div className="relative z-10 p-6 sm:p-9 flex flex-col md:flex-row gap-6 sm:gap-8 items-start md:items-end">
