@@ -1,0 +1,6 @@
+{
+  "name": "CineVerse",
+  "description": "Premium social movie and TV discovery platform with real-time watch parties, watchlists, and community features.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

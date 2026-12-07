@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>CineVerse — Stream Movies, TV Shows &amp; Watch Parties</title>
+    <meta
+      name="description"
+      content="Explore trending movies and TV series, stream titles in HD, track your watchlist, and host live watch parties with friends on CineVerse."
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="application-name" content="CineVerse" />
+    <meta name="theme-color" content="#E50914" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- OpenGraph Social Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CineVerse" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="CineVerse — Stream Movies, TV Shows &amp; Watch Parties" />
+    <meta
+      property="og:description"
+      content="Explore trending movies and TV series, stream titles in HD, track your watchlist, and host live watch parties with friends on CineVerse."
+    />
+    <meta property="og:image" content="/og-cover.jpg" />
+    <meta property="og:image:alt" content="CineVerse cinematic movie and TV streaming platform" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CineVerse — Stream Movies, TV Shows &amp; Watch Parties" />
+    <meta
+      name="twitter:description"
+      content="Explore trending movies and TV series, stream titles in HD, track your watchlist, and host live watch parties with friends on CineVerse."
+    />
+    <meta name="twitter:image" content="/og-cover.jpg" />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "CineVerse",
+            "applicationCategory": "EntertainmentApplication",
+            "operatingSystem": "All",
+            "description": "Explore trending movies and TV series, stream titles in HD, track your watchlist, and host live watch parties with friends on CineVerse.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "name": "CineVerse",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "/?page=discover&q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400..600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="antialiased bg-[#ECEFF4] dark:bg-[#0D0E12] text-[#151924] dark:text-[#F4F6FA] transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

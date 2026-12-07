@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Private authenticated account pages
+Disallow: /?page=messages
+Disallow: /?page=settings
+Disallow: /?page=friends

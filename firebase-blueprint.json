@@ -1,0 +1,301 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public CineVerse user profile for discovery, friends, and watch parties.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "usernameLower": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "rankTitle": { "type": "string", "maxLength": 50 },
+        "streakDays": { "type": "number" },
+        "weeklyWatchMinutes": { "type": "number" },
+        "weeklyGoalMinutes": { "type": "number" },
+        "moviesWatchedCount": { "type": "number" },
+        "totalMinutesWatched": { "type": "number" },
+        "favoriteGenres": { "type": "array" },
+        "achievements": { "type": "array" },
+        "isOnline": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "username", "usernameLower", "avatarUrl", "xp", "level",
+        "rankTitle", "streakDays", "weeklyWatchMinutes", "weeklyGoalMinutes",
+        "moviesWatchedCount", "totalMinutesWatched", "favoriteGenres",
+        "achievements", "isOnline", "lastActiveAt", "createdAt", "updatedAt"
+      ]
+    },
+    "UserPrivateSettings": {
+      "title": "UserPrivateSettings",
+      "description": "Private PII and notification/region preferences isolated to the owner.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 150 },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "language": { "type": "string", "maxLength": 16 },
+        "country": { "type": "string", "maxLength": 8 },
+        "notifyPartyInvites": { "type": "boolean" },
+        "notifyFriendRequests": { "type": "boolean" },
+        "notifyMessages": { "type": "boolean" },
+        "privacyShowActivity": { "type": "boolean" },
+        "privacyAllowFriendRequests": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "email", "theme", "language", "country",
+        "notifyPartyInvites", "notifyFriendRequests", "notifyMessages",
+        "privacyShowActivity", "privacyAllowFriendRequests", "updatedAt"
+      ]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "Saved movie or TV show in a user's personal watchlist.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tmdbId": { "type": "number" },
+        "mediaType": { "type": "string", "enum": ["movie", "tv"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "posterPath": { "type": "string", "maxLength": 300 },
+        "backdropPath": { "type": "string", "maxLength": 300 },
+        "releaseDate": { "type": "string", "maxLength": 30 },
+        "voteAverage": { "type": "number" },
+        "genreIds": { "type": "array" },
+        "watched": { "type": "boolean" },
+        "addedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "tmdbId", "mediaType", "title", "posterPath",
+        "backdropPath", "releaseDate", "voteAverage", "genreIds",
+        "watched", "addedAt", "updatedAt"
+      ]
+    },
+    "WatchHistoryItem": {
+      "title": "WatchHistoryItem",
+      "description": "Continue watching progress and viewing history record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tmdbId": { "type": "number" },
+        "mediaType": { "type": "string", "enum": ["movie", "tv"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "backdropPath": { "type": "string", "maxLength": 300 },
+        "posterPath": { "type": "string", "maxLength": 300 },
+        "seasonNumber": { "type": "number" },
+        "episodeNumber": { "type": "number" },
+        "episodeTitle": { "type": "string", "maxLength": 200 },
+        "progressPercent": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "trailerKey": { "type": "string", "maxLength": 64 },
+        "lastWatchedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "tmdbId", "mediaType", "title", "backdropPath",
+        "posterPath", "seasonNumber", "episodeNumber", "episodeTitle",
+        "progressPercent", "durationMinutes", "completed", "trailerKey", "lastWatchedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "User movie or TV show rating and review.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "tmdbId": { "type": "number" },
+        "mediaType": { "type": "string", "enum": ["movie", "tv"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId", "authorName", "authorAvatar", "tmdbId", "mediaType",
+        "title", "rating", "comment", "createdAt", "updatedAt"
+      ]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Friend connection or pending request between two users.",
+      "type": "object",
+      "properties": {
+        "users": { "type": "array" },
+        "requesterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["users", "requesterId", "recipientId", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct messaging thread metadata between two users.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array" },
+        "lastMessage": { "type": "string", "maxLength": 300 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "lastSenderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "lastMessage", "lastMessageAt", "lastSenderId", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Private chat message with optional shared movie/show.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "sharedTmdbId": { "type": "number" },
+        "sharedMediaType": { "type": "string", "maxLength": 10 },
+        "sharedTitle": { "type": "string", "maxLength": 200 },
+        "sharedPosterPath": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "senderId", "text", "sharedTmdbId", "sharedMediaType",
+        "sharedTitle", "sharedPosterPath", "createdAt"
+      ]
+    },
+    "WatchParty": {
+      "title": "WatchParty",
+      "description": "Social watch party room with shared title and playback state.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 200 },
+        "tmdbId": { "type": "number" },
+        "mediaType": { "type": "string", "enum": ["movie", "tv"] },
+        "movieTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "posterPath": { "type": "string", "maxLength": 300 },
+        "backdropPath": { "type": "string", "maxLength": 300 },
+        "trailerKey": { "type": "string", "maxLength": 64 },
+        "isPlaying": { "type": "boolean" },
+        "playbackSeconds": { "type": "number" },
+        "playbackUpdatedAt": { "type": "string", "format": "date-time" },
+        "visibility": { "type": "string", "enum": ["public", "friends"] },
+        "memberCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "hostId", "hostName", "name", "description", "tmdbId", "mediaType",
+        "movieTitle", "posterPath", "backdropPath", "trailerKey", "isPlaying",
+        "playbackSeconds", "playbackUpdatedAt", "visibility", "memberCount",
+        "status", "createdAt", "updatedAt"
+      ]
+    },
+    "PartyMember": {
+      "title": "PartyMember",
+      "description": "Participant inside a watch party room.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["host", "guest"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "avatarUrl", "role", "joinedAt"]
+    },
+    "PartyMessage": {
+      "title": "PartyMessage",
+      "description": "Group chat message inside a watch party room.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "senderAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "senderAvatar", "text", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification for friend requests, messages, and party invites.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "senderAvatar": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["friend_request", "friend_accepted", "party_invite", "message"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 250 },
+        "refId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recipientId", "senderId", "senderName", "senderAvatar",
+        "type", "title", "body", "refId", "read", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles for friend discovery and watch party presence."
+    },
+    "/users/{userId}/private/{settingDocId}": {
+      "schema": { "$ref": "#/entities/UserPrivateSettings" },
+      "description": "Owner-only PII and application preferences."
+    },
+    "/users/{userId}/watchlist/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "Personal saved movies and TV shows."
+    },
+    "/users/{userId}/history/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchHistoryItem" },
+      "description": "Continue watching progress and viewing history."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications inbox."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Movie and TV reviews authored by users."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Friendships and pending requests."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct message conversation threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Private direct messages inside a conversation."
+    },
+    "/parties/{partyId}": {
+      "schema": { "$ref": "#/entities/WatchParty" },
+      "description": "Watch party rooms."
+    },
+    "/parties/{partyId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/PartyMember" },
+      "description": "Participants in a watch party."
+    },
+    "/parties/{partyId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/PartyMessage" },
+      "description": "Group chat messages inside a watch party."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="cv-grad" x1="3" y1="3" x2="29" y2="29" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF2A36" />
+      <stop offset="100%" stop-color="#B80610" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#cv-grad)" />
+  <rect x="3" y="3" width="26" height="26" rx="8" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+  <path
+    d="M12.5 10.6C12.5 9.95 13.21 9.54 13.78 9.88L22.35 15.28C22.88 15.61 22.88 16.39 22.35 16.72L13.78 22.12C13.21 22.46 12.5 22.05 12.5 21.4V10.6Z"
+    fill="#FFFFFF"
+  />
+</svg>
