@@ -859,6 +859,55 @@ export async function sendDirectMessage(
 
 // --- Watch Parties ---
 
+const INVITE_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+export function generatePartyInviteCode(length = 8): string {
+  const bytes = new Uint8Array(length);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  let code = '';
+  for (let i = 0; i < length; i += 1) {
+    code += INVITE_CODE_ALPHABET[bytes[i] % INVITE_CODE_ALPHABET.length];
+  }
+  return code;
+}
+
+export function formatPartyInviteCode(partyId: string): string {
+  const clean = partyId.trim();
+  if (/^[A-Z0-9]{8}$/.test(clean)) {
+    return `${clean.slice(0, 4)}-${clean.slice(4)}`;
+  }
+  return clean;
+}
+
+export function normalizePartyInviteCode(rawInput: string): string {
+  let trimmed = rawInput.trim();
+  if (!trimmed) return '';
+
+  // Support pasting full invite URLs like https://site/?page=parties&party=K7M9-P2X4
+  if (trimmed.includes('party=')) {
+    try {
+      const parsedUrl = new URL(trimmed, 'https://cineverse.local');
+      const fromParam = parsedUrl.searchParams.get('party');
+      if (fromParam) trimmed = fromParam.trim();
+    } catch {
+      const match = trimmed.match(/[?&]party=([a-zA-Z0-9_\-]+)/);
+      if (match?.[1]) trimmed = match[1].trim();
+    }
+  }
+
+  const dehyphenated = trimmed.replace(/[\s\-]+/g, '');
+  if (/^[a-zA-Z0-9]{8}$/.test(dehyphenated)) {
+    return dehyphenated.toUpperCase();
+  }
+  return trimmed;
+}
+
 export async function createWatchParty(
   host: UserProfile,
   input: {
@@ -873,7 +922,23 @@ export async function createWatchParty(
     visibility: 'public' | 'friends';
   },
 ): Promise<string> {
-  const partyRef = doc(collection(db, 'parties'));
+  // Generate a short, collision-free 8-char invite code as the party document ID
+  let partyRef = doc(collection(db, 'parties'));
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const candidate = generatePartyInviteCode(8);
+    const candidateRef = doc(db, 'parties', candidate);
+    try {
+      const existing = await getDoc(candidateRef);
+      if (!existing.exists()) {
+        partyRef = candidateRef;
+        break;
+      }
+    } catch {
+      partyRef = candidateRef;
+      break;
+    }
+  }
+
   const memberRef = doc(db, 'parties', partyRef.id, 'members', host.uid);
   const path = `parties/${partyRef.id}`;
 
@@ -1035,7 +1100,10 @@ export async function inviteFriendToParty(
       senderAvatar: clampStr(sender.avatarUrl, 500),
       type: 'party_invite',
       title: `Watch Party Invite: ${clampStr(party.name, 60)}`,
-      body: `${sender.username} invited you to watch ${party.movieTitle}.`,
+      body: clampStr(
+        `${sender.username} invited you to watch ${party.movieTitle} (Code: ${formatPartyInviteCode(party.id)}).`,
+        250,
+      ),
       refId: party.id,
       read: false,
       createdAt: serverTimestamp(),
@@ -1081,6 +1149,21 @@ export async function fetchWatchPartyById(partyId: string): Promise<WatchPartyIt
   } catch {
     return null;
   }
+}
+
+export async function fetchWatchPartyByInviteCode(rawInput: string): Promise<WatchPartyItem | null> {
+  const normalized = normalizePartyInviteCode(rawInput);
+  if (!normalized || !/^[a-zA-Z0-9_\-]{4,128}$/.test(normalized)) {
+    return null;
+  }
+  const direct = await fetchWatchPartyById(normalized);
+  if (direct) return direct;
+
+  const trimmed = rawInput.trim();
+  if (trimmed !== normalized && /^[a-zA-Z0-9_\-]{4,128}$/.test(trimmed)) {
+    return fetchWatchPartyById(trimmed);
+  }
+  return null;
 }
 
 export async function fetchActivePublicParties(): Promise<WatchPartyItem[]> {

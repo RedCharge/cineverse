@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ThemeProvider } from './context/ThemeContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
@@ -25,7 +25,11 @@ import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DetailsPage } from './pages/DetailsPage';
 import { WatchPage } from './pages/WatchPage';
-import { fetchWatchPartyById } from './services/cineverseDb';
+import {
+  fetchWatchPartyById,
+  fetchWatchPartyByInviteCode,
+  joinWatchParty,
+} from './services/cineverseDb';
 import { parsePositiveInt } from './services/videoProviders';
 import { applyPageSeo } from './utils/seo';
 import type { MediaType, NavPage, TmdbMediaItem, WatchPartyItem } from './types/cineverse';
@@ -36,6 +40,7 @@ interface HistoryEntry {
   mediaType?: MediaType;
   seasonNumber?: number;
   episodeNumber?: number;
+  partyCode?: string;
 }
 
 const SIMPLE_PAGES: NavPage[] = [
@@ -73,6 +78,14 @@ function parseRouteFromLocation(): HistoryEntry {
       const mediaType: MediaType = params.get('type') === 'tv' ? 'tv' : 'movie';
       return { page: 'details', mediaId, mediaType };
     }
+  }
+
+  const rawPartyParam = params.get('party')?.trim();
+  if (pageParam === 'parties' || (!pageParam && rawPartyParam)) {
+    return {
+      page: 'parties',
+      partyCode: rawPartyParam || undefined,
+    };
   }
 
   if (pageParam && SIMPLE_PAGES.includes(pageParam)) {
@@ -113,11 +126,14 @@ function buildUrlForEntry(entry: HistoryEntry): string {
       url.searchParams.set('s', String(entry.seasonNumber || 1));
       url.searchParams.set('e', String(entry.episodeNumber || 1));
     }
+  } else if (entry.page === 'parties' && entry.partyCode) {
+    url.searchParams.set('party', entry.partyCode);
   }
   return `${url.pathname}${url.search}`;
 }
 
 function CineVerseShell() {
+  const { user, profile } = useAuth();
   const [navStack, setNavStack] = useState<HistoryEntry[]>(() => [parseRouteFromLocation()]);
   const [stackIdx, setStackIdx] = useState(0);
 
@@ -139,7 +155,11 @@ function CineVerseShell() {
 
   const scrollToPageTop = () => {
     if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      try {
+        window.scrollTo(0, 0);
+      } catch {
+        // ignore
+      }
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     }
@@ -198,7 +218,8 @@ function CineVerseShell() {
       currentEntry.mediaId === entry.mediaId &&
       currentEntry.mediaType === entry.mediaType &&
       currentEntry.seasonNumber === entry.seasonNumber &&
-      currentEntry.episodeNumber === entry.episodeNumber
+      currentEntry.episodeNumber === entry.episodeNumber &&
+      currentEntry.partyCode === entry.partyCode
     ) {
       return;
     }
@@ -256,19 +277,55 @@ function CineVerseShell() {
     navigatePage('messages');
   };
 
+  useEffect(() => {
+    if (current.page !== 'parties' || !current.partyCode || !user || !profile) return;
+    if (activeParty?.id === current.partyCode) return;
+
+    let cancelled = false;
+    (async () => {
+      const party = await fetchWatchPartyByInviteCode(current.partyCode!);
+      if (cancelled || !party) return;
+      if (party.status === 'active' && party.hostId !== user.uid) {
+        await joinWatchParty(party.id, profile).catch(() => {});
+      }
+      if (!cancelled) {
+        setActiveParty(party);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [current.page, current.partyCode, user, profile, activeParty?.id]);
+
   const handleOpenPartyRoom = (party: WatchPartyItem) => {
     setActiveParty(party);
-    pushEntry({ page: 'parties' });
+    pushEntry({ page: 'parties', partyCode: party.id });
+  };
+
+  const handleSelectPartyFromLobby = (party: WatchPartyItem | null) => {
+    setActiveParty(party);
+    const nextCode = party ? party.id : undefined;
+    setNavStack((prev) =>
+      prev.map((item, idx) =>
+        idx === stackIdx ? { ...item, page: 'parties', partyCode: nextCode } : item,
+      ),
+    );
+    syncBrowserUrl(
+      party ? { page: 'parties', partyCode: party.id } : { page: 'parties' },
+      'replace',
+    );
   };
 
   const handleOpenPartyById = async (partyId: string) => {
     const party = await fetchWatchPartyById(partyId);
     if (party) {
       setActiveParty(party);
+      pushEntry({ page: 'parties', partyCode: party.id });
     } else {
       setActiveParty(null);
+      pushEntry({ page: 'parties' });
     }
-    pushEntry({ page: 'parties' });
   };
 
   return (
@@ -284,7 +341,7 @@ function CineVerseShell() {
       />
 
       {/* Frosted Glass Application Shell */}
-      <div className="relative z-10 w-full max-w-[1480px] min-h-screen sm:min-h-[calc(100vh-2.5rem)] sm:rounded-[30px] bg-white/62 dark:bg-[#101218]/64 backdrop-blur-2xl shadow-[0_24px_64px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.65)] border border-white/75 dark:border-white/[0.08] overflow-hidden flex">
+      <div className="relative z-10 w-full max-w-[1480px] min-h-screen sm:min-h-[calc(100vh-2.5rem)] sm:rounded-[30px] bg-white/62 dark:bg-[#101218]/64 sm:backdrop-blur-2xl shadow-[0_24px_64px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.65)] border border-white/75 dark:border-white/[0.08] overflow-x-clip flex">
         <Sidebar
           activePage={current.page}
           onNavigate={navigatePage}
@@ -368,7 +425,7 @@ function CineVerseShell() {
                 {current.page === 'parties' && (
                   <WatchPartiesPage
                     activeParty={activeParty}
-                    onSelectParty={setActiveParty}
+                    onSelectParty={handleSelectPartyFromLobby}
                     onOpenCreateParty={() => setCreatePartyState({ open: true, initialItem: null })}
                     onSelectMedia={openMediaDetails}
                     onWatchNow={openWatchPlayer}

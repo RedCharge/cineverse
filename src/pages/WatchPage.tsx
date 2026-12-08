@@ -57,7 +57,7 @@ interface WatchPageProps {
 
 type PlayerStatus = 'loading' | 'loaded' | 'timeout' | 'error';
 
-const PLAYER_LOAD_TIMEOUT_MS = 12000;
+const PLAYER_LOAD_TIMEOUT_MS = 8500;
 
 export function WatchPage({
   tmdbId,
@@ -97,14 +97,10 @@ export function WatchPage({
   const [trailerOpen, setTrailerOpen] = useState(false);
 
   const playerContainerRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const episodePanelRef = useRef<HTMLElement>(null);
   const recordedHistoryKeyRef = useRef<string>('');
   const lastTelemetrySyncRef = useRef<number>(0);
-
-  const standaloneWatchUrl = useMemo(() => {
-    if (typeof window === 'undefined') return '';
-    return window.location.href;
-  }, [tmdbId, mediaType, selectedSeason, selectedEpisode]);
 
   useEffect(() => {
     setActiveServer('vidfast');
@@ -253,11 +249,16 @@ export function WatchPage({
   }, [playerStatus, activeServer]);
 
   useEffect(() => {
+    const doc = document as Document & { webkitFullscreenElement?: Element | null };
     const handleFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      setIsFullscreen(Boolean(document.fullscreenElement || doc.webkitFullscreenElement));
     };
     document.addEventListener('fullscreenchange', handleFsChange);
-    return () => document.removeEventListener('fullscreenchange', handleFsChange);
+    document.addEventListener('webkitfullscreenchange', handleFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      document.removeEventListener('webkitfullscreenchange', handleFsChange);
+    };
   }, []);
 
   const currentEpisodeObj: TmdbEpisode | undefined = useMemo(() => {
@@ -319,7 +320,7 @@ export function WatchPage({
       progressPercent: preservedProgress,
       durationMinutes: runtimeMinutes,
       completed: preservedCompleted,
-      trailerKey: 'vidfast',
+      trailerKey: activeServer,
       genreIds: details.genres?.map((g) => g.id) || details.genre_ids || [],
     }).catch(() => {
       // Non-blocking history sync
@@ -369,7 +370,7 @@ export function WatchPage({
             ? currentEpisodeObj?.runtime || 45
             : details.runtime || 115,
         completed: telemetry.progressPercent >= 95,
-        trailerKey: 'vidfast',
+        trailerKey: activeServer,
         genreIds: details.genres?.map((g) => g.id) || details.genre_ids || [],
       }).catch(() => {
         // Non-blocking sync
@@ -454,16 +455,35 @@ export function WatchPage({
   }, [mediaType, seasonDetail, selectedEpisode, selectedSeason, playableSeasons]);
 
   const handleToggleFullscreen = async () => {
-    const el = playerContainerRef.current;
-    if (!el) return;
+    const container = playerContainerRef.current as
+      | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    const frame = iframeRef.current as
+      | (HTMLIFrameElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+
     try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else if (el.requestFullscreen) {
-        await el.requestFullscreen();
+      if (document.fullscreenElement || doc.webkitFullscreenElement) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      } else if (container?.requestFullscreen) {
+        await container.requestFullscreen();
+      } else if (container?.webkitRequestFullscreen) {
+        await container.webkitRequestFullscreen();
+      } else if (frame?.requestFullscreen) {
+        await frame.requestFullscreen();
+      } else if (frame?.webkitRequestFullscreen) {
+        await frame.webkitRequestFullscreen();
       }
     } catch {
-      // Fullscreen denied
+      // Fullscreen denied or unsupported on iOS standalone frames
     }
   };
 
@@ -550,6 +570,7 @@ export function WatchPage({
         >
           {embedResolution.ok && playerStatus !== 'error' && (
             <iframe
+              ref={iframeRef}
               key={`${embedResolution.embedUrl}_${retryNonce}`}
               src={embedResolution.embedUrl}
               title={
@@ -559,6 +580,7 @@ export function WatchPage({
               }
               className="w-full h-full border-0 block"
               allow={VIDFAST_IFRAME_ALLOW}
+              referrerPolicy={activeServer === 'videasy' ? 'no-referrer' : 'origin'}
               allowFullScreen
               onLoad={() => setPlayerStatus('loaded')}
               onError={() => {
@@ -613,7 +635,7 @@ export function WatchPage({
                 </button>
                 {embedResolution.ok && (
                   <a
-                    href={standaloneWatchUrl}
+                    href={embedResolution.embedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition-colors"
@@ -733,10 +755,10 @@ export function WatchPage({
 
             {embedResolution.ok && (
               <a
-                href={standaloneWatchUrl || embedResolution.embedUrl}
+                href={embedResolution.embedUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Open Watch page in a standalone browser tab"
+                title="Open video player directly in a new tab"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />

@@ -27,7 +27,7 @@ export const STREAM_SERVERS: StreamServerOption[] = [
 ];
 
 export const VIDFAST_ORIGIN = 'https://vidfast.vc';
-export const VIDEASY_ORIGIN = 'https://player.videasy.net';
+export const VIDEASY_ORIGIN = 'https://vidnest.pro';
 export const VIDFAST_IFRAME_ALLOW =
   'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share';
 
@@ -147,7 +147,13 @@ export function buildVidFastEmbedUrl(input: {
  * Parses optional postMessage progress updates from VidFast or VidEasy.
  */
 export function parseVidFastMessage(event: MessageEvent): VidFastTelemetry | null {
-  if (event.origin !== VIDFAST_ORIGIN && event.origin !== VIDEASY_ORIGIN) return null;
+  if (
+    event.origin !== VIDFAST_ORIGIN &&
+    event.origin !== VIDEASY_ORIGIN &&
+    event.origin !== 'https://videasy.xyz'
+  ) {
+    return null;
+  }
 
   let rawData: unknown = event.data;
   if (typeof rawData === 'string') {
