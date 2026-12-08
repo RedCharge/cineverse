@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, Lock, Mail, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { activeFirebaseProjectId } from '../services/firebase';
 import { IconBrandMark } from './CineIcons';
 
 interface AuthGateModalProps {
@@ -30,7 +31,15 @@ export function AuthGateModal({
       await signInWithGoogle();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
+      if (msg.includes('unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setError(
+          `Domain "${host}" is not authorized in Firebase project "${activeFirebaseProjectId}". Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`,
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setLoading(false);
     }
