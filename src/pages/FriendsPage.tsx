@@ -94,7 +94,7 @@ export function FriendsPage({ onOpenChatWithFriend, onOpenAuth }: FriendsPagePro
           Connect with Friends
         </h2>
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-          Sign in to find other CineVerse members, see who is online, and host watch parties together.
+          Sign in to find other RedCharger members, see who is online, and host watch parties together.
         </p>
         <button
           onClick={onOpenAuth}
@@ -184,7 +184,7 @@ export function FriendsPage({ onOpenChatWithFriend, onOpenAuth }: FriendsPagePro
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search CineVerse users..."
+            placeholder="Search RedCharger users..."
             className="w-full h-10 pl-10 pr-4 rounded-xl glass-card text-sm text-[#151924] dark:text-white focus:outline-none focus:border-[#E50914]"
           />
         </div>
@@ -226,7 +226,7 @@ export function FriendsPage({ onOpenChatWithFriend, onOpenAuth }: FriendsPagePro
                     />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#151924] dark:text-white truncate">
-                        {other?.username || 'CineVerse Member'}
+                        {other?.username || 'RedCharger Member'}
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         Level {other?.level || 1} · Wants to connect
@@ -265,14 +265,14 @@ export function FriendsPage({ onOpenChatWithFriend, onOpenAuth }: FriendsPagePro
         </h2>
         {accepted.length === 0 ? (
           <div className="rounded-2xl glass-card p-6 text-sm text-slate-500 dark:text-slate-400">
-            You haven&apos;t connected with any friends yet. Discover CineVerse members below!
+            You haven&apos;t connected with any friends yet. Discover RedCharger members below!
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {accepted.map((f) => {
               const otherUid = f.users.find((u) => u !== user.uid) || '';
               const fr = resolveProfile(otherUid);
-              const displayName = fr?.username || 'CineVerse Friend';
+              const displayName = fr?.username || 'RedCharger Friend';
               return (
                 <div
                   key={f.id}
@@ -338,7 +338,7 @@ export function FriendsPage({ onOpenChatWithFriend, onOpenAuth }: FriendsPagePro
           </div>
         ) : searchResults.length === 0 ? (
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            No matching CineVerse users found. Try clearing your search filter or invite a friend to sign up.
+            No matching RedCharger users found. Try clearing your search filter or invite a friend to sign up.
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

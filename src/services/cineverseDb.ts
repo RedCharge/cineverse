@@ -72,7 +72,7 @@ export const ACHIEVEMENTS_CATALOG: Record<
 > = {
   first_watch: {
     title: 'Opening Night',
-    description: 'Completed your first movie or episode on CineVerse',
+    description: 'Completed your first movie or episode on RedCharger',
     xpBonus: 50,
   },
   five_watched: {
@@ -92,7 +92,7 @@ export const ACHIEVEMENTS_CATALOG: Record<
   },
   social_circle: {
     title: 'Opening Credits',
-    description: 'Connected with your first friend on CineVerse',
+    description: 'Connected with your first friend on RedCharger',
     xpBonus: 40,
   },
   streak_3: {
@@ -722,7 +722,7 @@ export async function sendFriendRequest(
       senderAvatar: clampStr(sender.avatarUrl, 500),
       type: 'friend_request',
       title: 'New friend request',
-      body: clampStr(`${safeSenderName} wants to connect on CineVerse.`, 250),
+      body: clampStr(`${safeSenderName} wants to connect on RedCharger.`, 250),
       refId: friendshipId,
       read: false,
       createdAt: serverTimestamp(),

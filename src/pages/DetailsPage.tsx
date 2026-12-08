@@ -194,8 +194,8 @@ export function DetailsPage({
     const mediaTitle = getMediaTitle(details);
     const mediaYear = getMediaYear(details);
     const titleLabel = mediaYear
-      ? `${mediaTitle} (${mediaYear}) — Watch & Reviews | CineVerse`
-      : `${mediaTitle} — Watch & Reviews | CineVerse`;
+      ? `${mediaTitle} (${mediaYear}) — Watch & Reviews | RedCharger`
+      : `${mediaTitle} — Watch & Reviews | RedCharger`;
     const posterOrBackdrop =
       (details.backdrop_path
         ? getTmdbImageUrl(details.backdrop_path, 'w1280')
@@ -207,7 +207,7 @@ export function DetailsPage({
       title: titleLabel,
       description:
         details.overview ||
-        `Watch ${mediaTitle}, explore cast, reviews, and episodes on CineVerse.`,
+        `Watch ${mediaTitle}, explore cast, reviews, and episodes on RedCharger.`,
       ogType: mediaType === 'tv' ? 'video.tv_show' : 'video.movie',
       imageUrl: posterOrBackdrop,
       structuredData: buildMediaStructuredData({
@@ -374,7 +374,7 @@ export function DetailsPage({
 
   const handleCopyShareLink = async () => {
     if (!details) return;
-    const shareText = `Watch ${getMediaTitle(details)} on CineVerse!`;
+    const shareText = `Watch ${getMediaTitle(details)} on RedCharger!`;
     try {
       await navigator.clipboard.writeText(`${shareText} (${window.location.href})`);
       setShareFeedback('Link copied to clipboard');
@@ -432,23 +432,25 @@ export function DetailsPage({
         )}
 
       {/* Cinematic Frosted Glass Backdrop + Poster Header */}
-      <section className="relative rounded-[26px] overflow-hidden bg-[#141519]/75 backdrop-blur-2xl shadow-2xl ring-1 ring-white/35 dark:ring-white/15">
+      <section className="relative rounded-[26px] overflow-hidden frosted-veil shadow-2xl ring-1 ring-white/35 dark:ring-white/15">
         <div className="absolute inset-0">
           <MediaImage
             src={ambientBackdropUrl}
             alt={title}
             className="w-full h-full object-cover opacity-70"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0D0F16]/90 via-[#10131C]/50 to-black/20 backdrop-blur-[2px]" />
-          <div className="hidden dark:block absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0D0F16]/80 via-[#0D0F16]/40 to-transparent backdrop-blur-md" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0D0F16]/92 via-[#10131C]/55 to-black/25" />
+          <div className="hidden dark:block absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0D0F16]/85 via-[#0D0F16]/45 to-transparent" />
         </div>
 
         <div className="relative z-10 p-6 sm:p-9 flex flex-col md:flex-row gap-6 sm:gap-8 items-start md:items-end">
-          <MediaImage
-            src={getTmdbImageUrl(details.poster_path, 'w500')}
-            alt={title}
-            className="w-36 sm:w-48 aspect-[2/3] rounded-2xl object-cover shadow-2xl ring-1 ring-white/20 shrink-0"
-          />
+          <div className="w-36 sm:w-48 aspect-[2/3] rounded-2xl overflow-hidden frosted-veil shadow-2xl ring-1 ring-white/20 shrink-0">
+            <MediaImage
+              src={getTmdbImageUrl(details.poster_path, 'w500')}
+              alt={title}
+              className="w-full h-full object-cover"
+            />
+          </div>
 
           <div className="flex-1 text-white min-w-0">
             {details.tagline && (
@@ -743,7 +745,7 @@ export function DetailsPage({
               </h2>
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar carousel-track">
               {details.seasons
                 .filter((s) => s.season_number >= 0)
                 .map((season) => (
@@ -765,7 +767,7 @@ export function DetailsPage({
           {loadingSeason ? (
             <div className="space-y-3">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="h-20 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse" />
+                <div key={n} className="h-20 rounded-2xl frosted-veil" />
               ))}
             </div>
           ) : seasonDetail?.episodes?.length ? (
@@ -775,11 +777,13 @@ export function DetailsPage({
                   key={ep.id}
                   className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 rounded-2xl glass-card"
                 >
-                  <MediaImage
-                    src={getTmdbImageUrl(ep.still_path, 'w342')}
-                    alt={ep.name}
-                    className="w-full sm:w-36 aspect-video rounded-xl object-cover shrink-0"
-                  />
+                  <div className="w-full sm:w-36 aspect-video rounded-xl overflow-hidden frosted-veil shrink-0">
+                    <MediaImage
+                      src={getTmdbImageUrl(ep.still_path, 'w342')}
+                      alt={ep.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-mono tabular-nums font-bold text-[#E50914]">
@@ -851,19 +855,21 @@ export function DetailsPage({
           <h2 className="font-display text-lg font-bold text-[#151924] dark:text-white mb-4">
             Top Cast
           </h2>
-          <div className="flex items-start gap-4 overflow-x-auto no-scrollbar pb-2">
+          <div className="flex items-start gap-4 overflow-x-auto no-scrollbar carousel-track pb-2">
             {credits.cast.slice(0, 14).map((member) => (
               <button
                 key={member.id}
                 onClick={() => onSelectPerson(member.id)}
                 className="w-28 shrink-0 text-left group cursor-pointer"
               >
-                <MediaImage
-                  src={getTmdbImageUrl(member.profile_path, 'w185')}
-                  alt={member.name}
-                  fallbackType="avatar"
-                  className="w-28 h-28 rounded-2xl object-cover mb-2 ring-1 ring-white/50 dark:ring-white/10 group-hover:ring-2 group-hover:ring-[#E50914] transition-all"
-                />
+                <div className="w-28 h-28 rounded-2xl overflow-hidden frosted-veil mb-2 ring-1 ring-white/50 dark:ring-white/10 group-hover:ring-2 group-hover:ring-[#E50914] transition-all">
+                  <MediaImage
+                    src={getTmdbImageUrl(member.profile_path, 'w185')}
+                    alt={member.name}
+                    fallbackType="avatar"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
                 <p className="text-xs font-semibold text-[#151924] dark:text-white truncate group-hover:text-[#E50914]">
                   {member.name}
                 </p>
@@ -893,7 +899,7 @@ export function DetailsPage({
                 <button
                   key={vid.id}
                   onClick={() => setTrailerOpen(true)}
-                  className="group relative aspect-video rounded-2xl overflow-hidden bg-slate-900 text-left cursor-pointer ring-1 ring-white/30 dark:ring-white/10"
+                  className="gpu-card group relative aspect-video rounded-2xl overflow-hidden frosted-veil text-left cursor-pointer ring-1 ring-white/30 dark:ring-white/10"
                 >
                   <MediaImage
                     src={
@@ -902,7 +908,7 @@ export function DetailsPage({
                         : getTmdbImageUrl(details.backdrop_path || details.poster_path, 'w780')
                     }
                     alt={vid.name}
-                    className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover opacity-80 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -929,7 +935,7 @@ export function DetailsPage({
             </div>
             <div>
               <h2 className="font-display text-lg font-bold text-[#151924] dark:text-white">
-                CineVerse Reviews
+                RedCharger Reviews
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Share an in-depth take with the community (+25 XP)

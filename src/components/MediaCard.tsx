@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { Check, Plus, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { addToWatchlist, removeFromWatchlist } from '../services/cineverseDb';
@@ -57,14 +56,12 @@ export function MediaCard({
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+    <div
       onClick={() => onSelect(item.id, mediaType)}
-      className="group cursor-pointer shrink-0 w-full"
+      className="group cursor-pointer shrink-0 w-full gpu-card transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1"
     >
       <div
-        className={`relative overflow-hidden rounded-2xl bg-slate-200 dark:bg-[#1B1E26] shadow-md ring-1 ring-white/60 dark:ring-white/[0.08] ${
+        className={`relative overflow-hidden rounded-2xl frosted-veil shadow-md ring-1 ring-white/60 dark:ring-white/[0.08] ${
           variant === 'landscape' ? 'aspect-[16/10]' : 'aspect-[2/3]'
         }`}
       >
@@ -72,25 +69,25 @@ export function MediaCard({
           src={imageUrl}
           alt={title}
           fallbackLabel={title}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="w-full h-full object-cover group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
 
         <button
           onClick={handleWatchlistToggle}
           title={isSaved ? 'Remove from Watchlist' : 'Add to Watchlist'}
           aria-label={isSaved ? `Remove ${title} from Watchlist` : `Add ${title} to Watchlist`}
-          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer ${
+          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center border border-white/15 transition-all cursor-pointer ${
             isSaved
               ? 'bg-[#E50914] text-white opacity-100'
-              : 'bg-black/55 text-white opacity-0 group-hover:opacity-100 hover:bg-[#E50914]'
+              : 'bg-black/68 text-white opacity-0 group-hover:opacity-100 hover:bg-[#E50914]'
           }`}
         >
           {isSaved ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
         </button>
 
         {item.vote_average > 0 && (
-          <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 text-[11px] font-mono tabular-nums font-semibold text-white bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-lg">
+          <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 text-[11px] font-mono tabular-nums font-semibold text-white bg-black/68 border border-white/10 px-2 py-0.5 rounded-lg">
             <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
             <span>{item.vote_average.toFixed(1)}</span>
           </div>
@@ -111,6 +108,6 @@ export function MediaCard({
           )}
         </p>
       </div>
-    </motion.div>
+    </div>
   );
 }

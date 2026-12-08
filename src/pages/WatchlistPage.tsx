@@ -54,7 +54,7 @@ export function WatchlistPage({ onSelectMedia, onOpenAuth }: WatchlistPageProps)
           onClick={onOpenAuth}
           className="px-6 py-2.5 rounded-xl bg-[#E50914] hover:bg-[#c80812] text-white text-sm font-semibold cursor-pointer"
         >
-          Sign In to CineVerse
+          Sign In to RedCharger
         </button>
       </div>
     );

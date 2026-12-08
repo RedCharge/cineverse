@@ -22,8 +22,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'CineVerse',
-          short_name: 'CineVerse',
+          name: 'RedCharger',
+          short_name: 'RedCharger',
           description:
             'Explore trending movies and TV series, stream titles in HD, track your watchlist, and host live watch parties with friends.',
           theme_color: '#E50914',

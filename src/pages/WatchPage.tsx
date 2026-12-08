@@ -171,7 +171,7 @@ export function WatchPage({
     if (!details) return;
     const mediaTitle = getMediaTitle(details);
     const epTag = mediaType === 'tv' ? ` S${selectedSeason} E${selectedEpisode}` : '';
-    const pageTitle = `Watch ${mediaTitle}${epTag} Online | CineVerse`;
+    const pageTitle = `Watch ${mediaTitle}${epTag} Online | RedCharger`;
     const posterOrBackdrop =
       (details.backdrop_path
         ? getTmdbImageUrl(details.backdrop_path, 'w1280')
@@ -183,7 +183,7 @@ export function WatchPage({
       title: pageTitle,
       description:
         details.overview ||
-        `Stream ${mediaTitle}${epTag} in a responsive player on CineVerse.`,
+        `Stream ${mediaTitle}${epTag} in a responsive player on RedCharger.`,
       ogType: mediaType === 'tv' ? 'video.tv_show' : 'video.movie',
       imageUrl: posterOrBackdrop,
       structuredData: buildMediaStructuredData({

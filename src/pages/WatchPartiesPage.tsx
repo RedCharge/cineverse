@@ -436,7 +436,7 @@ export function WatchPartiesPage({
           <IconParties className="w-6 h-6" active />
         </div>
         <h2 className="font-display text-xl font-bold text-[#151924] dark:text-white mb-2">
-          CineVerse Watch Parties
+          RedCharger Watch Parties
         </h2>
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
           Sign in to create movie rooms, share invite codes with friends, and chat live together.
@@ -549,7 +549,7 @@ export function WatchPartiesPage({
       }
       try {
         await navigator.share({
-          title: `Join ${liveParty.name} on CineVerse`,
+          title: `Join ${liveParty.name} on RedCharger`,
           text: `Watch ${liveParty.movieTitle} with me! Use invite code: ${formattedInviteCode}`,
           url: inviteShareUrl,
         });
@@ -1482,13 +1482,13 @@ export function WatchPartiesPage({
               <div
                 key={party.id}
                 onClick={() => onSelectParty(party)}
-                className="group rounded-3xl glass-card overflow-hidden hover:border-[#E50914]/50 transition-all cursor-pointer"
+                className="gpu-card group rounded-3xl glass-card overflow-hidden hover:border-[#E50914]/50 transition-colors cursor-pointer"
               >
-                <div className="relative h-36 bg-slate-900">
+                <div className="relative h-36 frosted-veil">
                   <MediaImage
                     src={getTmdbImageUrl(party.backdropPath || party.posterPath, 'w500')}
                     alt={party.movieTitle}
-                    className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover opacity-85 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
@@ -1499,7 +1499,7 @@ export function WatchPartiesPage({
                     ) : (
                       <span />
                     )}
-                    <span className="px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur-md text-[10px] font-mono text-white/90 border border-white/10">
+                    <span className="px-2 py-0.5 rounded-lg bg-black/68 text-[10px] font-mono text-white/90 border border-white/10">
                       #{codeBadge}
                     </span>
                   </div>
@@ -1508,7 +1508,7 @@ export function WatchPartiesPage({
                       <p className="font-display text-base font-bold truncate">{party.name}</p>
                       <p className="text-xs text-white/75 truncate">{party.movieTitle}</p>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[11px] font-mono tabular-nums shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/68 text-[11px] font-mono tabular-nums shrink-0">
                       <Users className="w-3 h-3 text-[#E50914]" />
                       {party.memberCount || 1}
                     </span>

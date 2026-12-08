@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -181,7 +181,7 @@ function CineVerseShell() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     scrollToPageTop();
   }, [
     current.page,
@@ -341,7 +341,7 @@ function CineVerseShell() {
       />
 
       {/* Frosted Glass Application Shell */}
-      <div className="relative z-10 w-full max-w-[1480px] min-h-screen sm:min-h-[calc(100vh-2.5rem)] sm:rounded-[30px] bg-white/62 dark:bg-[#101218]/64 sm:backdrop-blur-2xl shadow-[0_24px_64px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.65)] border border-white/75 dark:border-white/[0.08] overflow-x-clip flex">
+      <div className="relative z-10 w-full max-w-[1480px] min-h-screen sm:min-h-[calc(100vh-2.5rem)] sm:rounded-[30px] bg-white/80 dark:bg-[#101218]/74 shadow-[0_24px_64px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.65)] border border-white/75 dark:border-white/[0.08] overflow-x-clip flex">
         <Sidebar
           activePage={current.page}
           onNavigate={navigatePage}
@@ -367,14 +367,12 @@ function CineVerseShell() {
           />
 
           <main ref={mainRef} className="flex-1 overflow-y-auto cine-scroll px-4 sm:px-7 py-6">
-            <AnimatePresence mode="wait" onExitComplete={scrollToPageTop}>
-              <motion.div
-                key={`${current.page}_${current.mediaId || ''}_${current.mediaType || ''}`}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              >
+            <motion.div
+              key={`${current.page}_${current.mediaId || ''}_${current.mediaType || ''}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            >
                 {current.page === 'browse' && (
                   <BrowsePage
                     onSelectMedia={openMediaDetails}
@@ -476,7 +474,6 @@ function CineVerseShell() {
                   />
                 )}
               </motion.div>
-            </AnimatePresence>
 
             <TmdbAttributionFooter />
           </main>

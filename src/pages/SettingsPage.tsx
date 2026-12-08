@@ -103,7 +103,7 @@ export function SettingsPage({ onOpenAuth }: SettingsPageProps) {
         privacyShowActivity: privacyActivity,
         privacyAllowFriendRequests: privacyFriendReq,
       });
-      setStatusMsg('Settings saved to your CineVerse account.');
+      setStatusMsg('Settings saved to your RedCharger account.');
       setTimeout(() => setStatusMsg(''), 3000);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to save settings.');
@@ -167,7 +167,7 @@ export function SettingsPage({ onOpenAuth }: SettingsPageProps) {
           Appearance Theme
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-          Choose between CineVerse Light and Dark cinematic modes
+          Choose between RedCharger Light and Dark cinematic modes
         </p>
         <div className="grid grid-cols-2 gap-3 max-w-sm">
           <button

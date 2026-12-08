@@ -11,7 +11,7 @@ export interface SeoMetadataInput {
 }
 
 const DEFAULT_DESCRIPTION =
-  'Explore trending movies and TV series, stream titles in HD, track your watchlist, and host live watch parties with friends on CineVerse.';
+  'Explore trending movies and TV series, stream titles in HD, track your watchlist, and host live watch parties with friends on RedCharger.';
 
 function truncateDescription(text: string, maxLen = 158): string {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -63,7 +63,7 @@ function upsertStructuredData(data: Record<string, unknown> | null) {
 export function applySeoMetadata(input: SeoMetadataInput) {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
-  const finalTitle = input.title.trim() || 'CineVerse — Stream Movies, TV Shows & Watch Parties';
+  const finalTitle = input.title.trim() || 'RedCharger — Stream Movies, TV Shows & Watch Parties';
   const finalDesc = truncateDescription(input.description || DEFAULT_DESCRIPTION);
   const origin = window.location.origin;
   const canonicalHref = input.canonicalPath
@@ -83,7 +83,7 @@ export function applySeoMetadata(input: SeoMetadataInput) {
   );
 
   upsertMeta('property', 'og:type', input.ogType || 'website');
-  upsertMeta('property', 'og:site_name', 'CineVerse');
+  upsertMeta('property', 'og:site_name', 'RedCharger');
   upsertMeta('property', 'og:title', finalTitle);
   upsertMeta('property', 'og:description', finalDesc);
   upsertMeta('property', 'og:url', canonicalHref);
@@ -111,71 +111,71 @@ export function applyPageSeo(page: NavPage) {
     }
   > = {
     browse: {
-      title: 'CineVerse — Stream Movies, TV Shows & Watch Parties',
+      title: 'RedCharger — Stream Movies, TV Shows & Watch Parties',
       description: DEFAULT_DESCRIPTION,
       schemaType: 'CollectionPage',
     },
     discover: {
-      title: 'Discover Trending Movies & Series by Genre | CineVerse',
+      title: 'Discover Trending Movies & Series by Genre | RedCharger',
       description:
-        'Filter trending movies and TV shows by genre, discover top-rated releases, and find your next favorite watch on CineVerse.',
+        'Filter trending movies and TV shows by genre, discover top-rated releases, and find your next favorite watch on RedCharger.',
       schemaType: 'CollectionPage',
     },
     movies: {
-      title: 'Popular, Top Rated & Action Movies | CineVerse',
+      title: 'Popular, Top Rated & Action Movies | RedCharger',
       description:
-        'Browse popular movies, theatrical releases, sci-fi, thrillers, comedy, animation, and top-rated cinema on CineVerse.',
+        'Browse popular movies, theatrical releases, sci-fi, thrillers, comedy, animation, and top-rated cinema on RedCharger.',
       schemaType: 'CollectionPage',
     },
     tv: {
-      title: 'Trending & Top-Rated TV Series Guides | CineVerse',
+      title: 'Trending & Top-Rated TV Series Guides | RedCharger',
       description:
-        'Explore popular TV series, season and episode guides, airing today listings, and top-rated shows on CineVerse.',
+        'Explore popular TV series, season and episode guides, airing today listings, and top-rated shows on RedCharger.',
       schemaType: 'CollectionPage',
     },
     'coming-soon': {
-      title: 'Upcoming Movies & Returning TV Shows | CineVerse',
+      title: 'Upcoming Movies & Returning TV Shows | RedCharger',
       description:
-        'See upcoming theatrical movie releases and returning television episodes arriving soon in your region on CineVerse.',
+        'See upcoming theatrical movie releases and returning television episodes arriving soon in your region on RedCharger.',
       schemaType: 'CollectionPage',
     },
     parties: {
-      title: 'Live Watch Parties with Friends | CineVerse',
+      title: 'Live Watch Parties with Friends | RedCharger',
       description:
-        'Join public watch parties or host synchronized movie nights with live group chat on CineVerse.',
+        'Join public watch parties or host synchronized movie nights with live group chat on RedCharger.',
     },
     watchlist: {
-      title: 'Your Personal Movie & TV Watchlist | CineVerse',
-      description: 'Manage your saved movies and TV shows and track watched episodes on CineVerse.',
+      title: 'Your Personal Movie & TV Watchlist | RedCharger',
+      description: 'Manage your saved movies and TV shows and track watched episodes on RedCharger.',
       noIndex: true,
     },
     friends: {
-      title: 'Friends & Activity | CineVerse',
-      description: 'Connect with friends and see what movies and TV series they are watching on CineVerse.',
+      title: 'Friends & Activity | RedCharger',
+      description: 'Connect with friends and see what movies and TV series they are watching on RedCharger.',
       noIndex: true,
     },
     messages: {
-      title: 'Direct Messages | CineVerse',
-      description: 'Share movie recommendations and message friends directly on CineVerse.',
+      title: 'Direct Messages | RedCharger',
+      description: 'Share movie recommendations and message friends directly on RedCharger.',
       noIndex: true,
     },
     profile: {
-      title: 'Viewer Profile, XP & Achievements | CineVerse',
-      description: 'Track your viewing XP, achievements, favorite genres, and reviews on CineVerse.',
+      title: 'Viewer Profile, XP & Achievements | RedCharger',
+      description: 'Track your viewing XP, achievements, favorite genres, and reviews on RedCharger.',
       noIndex: true,
     },
     settings: {
-      title: 'Account & Streaming Preferences | CineVerse',
-      description: 'Customize theme, language, region, and privacy preferences on CineVerse.',
+      title: 'Account & Streaming Preferences | RedCharger',
+      description: 'Customize theme, language, region, and privacy preferences on RedCharger.',
       noIndex: true,
     },
     details: {
-      title: 'Title Details & Reviews | CineVerse',
+      title: 'Title Details & Reviews | RedCharger',
       description: DEFAULT_DESCRIPTION,
     },
     watch: {
-      title: 'Watch Movie & TV Episodes Online | CineVerse',
-      description: 'Stream movies and television episodes in a responsive theater player on CineVerse.',
+      title: 'Watch Movie & TV Episodes Online | RedCharger',
+      description: 'Stream movies and television episodes in a responsive theater player on RedCharger.',
     },
   };
 

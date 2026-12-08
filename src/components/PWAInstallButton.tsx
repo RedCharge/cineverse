@@ -16,8 +16,8 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={install}
-        title="Install CineVerse App"
-        aria-label="Install CineVerse App"
+        title="Install RedCharger App"
+        aria-label="Install RedCharger App"
         className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full glass-card hover:border-[#E50914] text-xs font-semibold text-[#151924] dark:text-white transition-colors cursor-pointer shrink-0"
       >
         <Download className="w-3.5 h-3.5 text-[#E50914]" />
@@ -32,8 +32,8 @@ export const PWAInstallButton: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          title="Install CineVerse on iOS"
-          aria-label="Install CineVerse on iOS"
+          title="Install RedCharger on iOS"
+          aria-label="Install RedCharger on iOS"
           className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full glass-card hover:border-[#E50914] text-xs font-semibold text-[#151924] dark:text-white transition-colors cursor-pointer shrink-0"
         >
           <Download className="w-3.5 h-3.5 text-[#E50914]" />
@@ -53,7 +53,7 @@ export const PWAInstallButton: React.FC = () => {
               >
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-display text-base font-bold text-[#151924] dark:text-white">
-                    Install CineVerse
+                    Install RedCharger
                   </h3>
                   <button
                     type="button"

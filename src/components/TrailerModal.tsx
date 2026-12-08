@@ -147,7 +147,7 @@ export function TrailerModal({
     const pct = (demoSeconds / DEMO_TOTAL_SECONDS) * 100;
     if (pct < 28) return `Opening sequence · ${title}`;
     if (pct < 58) return episodeTitle ? `${episodeTitle} · Key moment` : 'Rising tension · Official Theatrical Preview';
-    if (pct < 85) return 'Climax montage · CineVerse Showcase';
+    if (pct < 85) return 'Climax montage · RedCharger Showcase';
     return `Now streaming in Demo Catalog · ${title}`;
   }, [demoSeconds, title, episodeTitle]);
 
@@ -298,7 +298,7 @@ export function TrailerModal({
               ) : (
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {isDemoVideo
-                    ? 'Interactive CineVerse demo preview player'
+                    ? 'Interactive RedCharger demo preview player'
                     : 'Official trailer streamed via YouTube embed'}
                 </p>
               )}

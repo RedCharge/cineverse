@@ -149,7 +149,7 @@ export function ProfilePage({ onSelectMedia, onOpenAuth }: ProfilePageProps) {
               Favorite Genres
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Used to compute personalized Match % scores across CineVerse
+              Used to compute personalized Match % scores across RedCharger
             </p>
           </div>
           {savingGenres && <span className="text-xs text-slate-400">Saving...</span>}

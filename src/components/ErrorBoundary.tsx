@@ -45,7 +45,7 @@ export class ErrorBoundary extends React.Component<
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E50914] hover:bg-[#c80812] text-white text-sm font-semibold transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
-              Reload CineVerse
+              Reload RedCharger
             </button>
           </div>
         </div>

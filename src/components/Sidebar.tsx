@@ -139,7 +139,7 @@ export function Sidebar({
           >
             <IconBrandMark className="w-6 h-6 shrink-0" />
             <span>
-              CineVerse<span className="text-[#E50914]">.</span>
+              RedCharger<span className="text-[#E50914]">.</span>
             </span>
           </button>
           <button

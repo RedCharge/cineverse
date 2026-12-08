@@ -39,7 +39,7 @@ export function TmdbStatusBanner({
 export function TmdbAttributionFooter() {
   return (
     <footer className="mt-12 pt-6 pb-24 lg:pb-6 border-t border-slate-200/70 dark:border-white/[0.08] flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
-      <span>© {new Date().getFullYear()} CineVerse. All rights reserved.</span>
+      <span>© {new Date().getFullYear()} RedCharger. All rights reserved.</span>
     </footer>
   );
 }

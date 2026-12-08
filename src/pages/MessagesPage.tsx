@@ -256,7 +256,7 @@ export function MessagesPage({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-[#151924] dark:text-white truncate">
-                      {partner?.username || 'CineVerse Friend'}
+                      {partner?.username || 'RedCharger Friend'}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                       {conv?.lastMessage || 'Start chatting...'}

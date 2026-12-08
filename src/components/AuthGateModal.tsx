@@ -94,7 +94,7 @@ export function AuthGateModal({
               <div className="flex items-center gap-2.5">
                 <IconBrandMark className="w-9 h-9" />
                 <span className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                  CineVerse<span className="text-[#E50914]">.</span>
+                  RedCharger<span className="text-[#E50914]">.</span>
                 </span>
               </div>
               <button

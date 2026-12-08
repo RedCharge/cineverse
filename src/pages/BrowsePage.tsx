@@ -347,6 +347,17 @@ export function BrowsePage({
     }
   };
 
+  // Preload hero backdrops so slide transitions never flicker while decoding
+  useEffect(() => {
+    heroItems.forEach((item) => {
+      const url = getTmdbImageUrl(item.backdrop_path, 'w1280');
+      if (url) {
+        const img = new Image();
+        img.src = url;
+      }
+    });
+  }, [heroItems]);
+
   // Auto-rotate featured hero every 8 seconds unless paused
   useEffect(() => {
     if (heroItems.length <= 1 || heroPaused) return;
@@ -502,7 +513,7 @@ export function BrowsePage({
     },
   ];
 
-  const previewThumbnails = heroItems.slice(0, 3);
+  const previewThumbnails = heroItems.slice(0, 4);
   const visibleCategoryRows =
     selectedCategory === 'all'
       ? categoryRows
@@ -520,36 +531,38 @@ export function BrowsePage({
 
       {/* 1. CINEMATIC HERO SECTION */}
       {loading ? (
-        <div className="w-full h-[380px] sm:h-[430px] rounded-[24px] bg-slate-200/70 dark:bg-[#1B1D24] animate-pulse" />
+        <div className="w-full h-[400px] sm:h-[430px] rounded-[26px] frosted-veil" />
       ) : (
         activeHero && (
           <section
             onMouseEnter={() => setHeroPaused(true)}
             onMouseLeave={() => setHeroPaused(false)}
-            className="relative w-full min-h-[370px] sm:min-h-[430px] rounded-[26px] overflow-hidden shadow-xl ring-1 ring-white/40 dark:ring-white/10 bg-[#141519]"
+            className="gpu-card relative w-full h-[450px] sm:h-[435px] rounded-[26px] overflow-hidden shadow-xl ring-1 ring-white/40 dark:ring-white/10 bg-[#141519]"
           >
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               <motion.div
                 key={activeHero.id}
-                initial={{ opacity: 0.3, scale: 1.02 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0.3 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 will-change-[opacity]"
               >
                 <MediaImage
                   src={getTmdbImageUrl(activeHero.backdrop_path, 'w1280')}
                   alt={getMediaTitle(activeHero)}
+                  eager
+                  noScaleOnLoad
                   className="w-full h-full object-cover object-center"
                 />
               </motion.div>
             </AnimatePresence>
 
             {/* Measured contrast scrims */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/15" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/15" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/88 via-transparent to-black/25" />
 
-            <div className="relative z-10 h-full min-h-[370px] sm:min-h-[430px] p-6 sm:p-9 flex flex-col justify-between">
+            <div className="relative z-10 h-full p-6 sm:p-9 flex flex-col justify-between">
               {/* Top Row */}
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 flex-wrap">
@@ -598,10 +611,10 @@ export function BrowsePage({
                 </div>
               </div>
 
-              {/* Bottom Row: Title, metadata, CTAs + 3 Preview Thumbnails */}
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-10">
-                <div className="max-w-xl">
-                  <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.1] text-balance">
+              {/* Bottom Row: Title, metadata, CTAs + Preview Thumbnails */}
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pt-4">
+                <div className="max-w-xl min-w-0">
+                  <h1 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.1] line-clamp-2 text-balance">
                     {getMediaTitle(activeHero)}
                   </h1>
 
@@ -710,9 +723,9 @@ export function BrowsePage({
                   </div>
                 </div>
 
-                {/* Bottom-Right: 3 Interactive Preview Thumbnails */}
+                {/* Bottom-Right: Interactive Preview Thumbnails */}
                 {previewThumbnails.length > 0 && (
-                  <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     {previewThumbnails.map((thumb, idx) => {
                       const isCurrent = idx === heroIndex;
                       return (
@@ -720,15 +733,17 @@ export function BrowsePage({
                           key={thumb.id}
                           onClick={() => setHeroIndex(idx)}
                           aria-label={`Preview ${getMediaTitle(thumb)}`}
-                          className={`relative w-20 sm:w-28 aspect-[16/10] rounded-xl overflow-hidden transition-all duration-200 cursor-pointer ${
+                          className={`relative w-16 sm:w-24 aspect-[16/10] rounded-xl overflow-hidden frosted-veil transition-[opacity,box-shadow] duration-200 cursor-pointer ${
                             isCurrent
-                              ? 'ring-2 ring-white shadow-xl scale-105 opacity-100'
-                              : 'opacity-70 hover:opacity-100 ring-1 ring-white/25'
+                              ? 'ring-2 ring-white shadow-xl opacity-100'
+                              : 'opacity-65 hover:opacity-100 ring-1 ring-white/25'
                           }`}
                         >
                           <MediaImage
                             src={getTmdbImageUrl(thumb.backdrop_path || thumb.poster_path, 'w342')}
                             alt={getMediaTitle(thumb)}
+                            eager
+                            noScaleOnLoad
                             className="w-full h-full object-cover"
                           />
                         </button>
@@ -772,16 +787,14 @@ export function BrowsePage({
         <div
           ref={partiesScrollerRef}
           onScroll={handlePartyScroll}
-          className="flex items-stretch gap-4 overflow-x-auto no-scrollbar pb-2"
+          className="flex items-stretch gap-4 overflow-x-auto no-scrollbar carousel-track pb-2 pt-1 -mt-1"
         >
           {allParties.length > 0 ? (
             allParties.map((party) => (
-              <motion.div
+              <div
                 key={party.id}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.16 }}
                 onClick={() => onOpenPartyRoom(party)}
-                className="w-[240px] sm:w-[252px] shrink-0 rounded-2xl glass-card p-4 hover:border-[#E50914]/45 transition-all cursor-pointer flex flex-col justify-between"
+                className="w-[240px] sm:w-[252px] shrink-0 rounded-2xl glass-card p-4 hover:border-[#E50914]/45 gpu-card transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 cursor-pointer flex flex-col justify-between"
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <MediaImage
@@ -804,14 +817,12 @@ export function BrowsePage({
                     {party.description || party.movieTitle}
                   </p>
                 </div>
-              </motion.div>
+              </div>
             ))
           ) : !hasTmdbCredentials() ? (
             DEMO_PARTY_CARDS.map((card) => (
-              <motion.div
+              <div
                 key={card.movieTitle}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.16 }}
                 onClick={() =>
                   user
                     ? onOpenCreateParty({
@@ -821,7 +832,7 @@ export function BrowsePage({
                       })
                     : onRequireAuth()
                 }
-                className="w-[240px] sm:w-[252px] shrink-0 rounded-2xl glass-card p-4 hover:border-[#E50914]/45 transition-all cursor-pointer flex flex-col justify-between"
+                className="w-[240px] sm:w-[252px] shrink-0 rounded-2xl glass-card p-4 hover:border-[#E50914]/45 gpu-card transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 cursor-pointer flex flex-col justify-between"
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <MediaImage
@@ -854,16 +865,14 @@ export function BrowsePage({
                     {card.description}
                   </p>
                 </div>
-              </motion.div>
+              </div>
             ))
           ) : (
             partyTemplates.map((tpl) => (
-              <motion.div
+              <div
                 key={tpl.name}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.16 }}
                 onClick={() => (user ? onOpenCreateParty(tpl) : onRequireAuth())}
-                className="w-[240px] sm:w-[252px] shrink-0 rounded-2xl glass-card p-4 hover:border-[#E50914]/45 transition-all cursor-pointer flex flex-col justify-between"
+                className="w-[240px] sm:w-[252px] shrink-0 rounded-2xl glass-card p-4 hover:border-[#E50914]/45 gpu-card transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 cursor-pointer flex flex-col justify-between"
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <MediaImage
@@ -884,7 +893,7 @@ export function BrowsePage({
                     {tpl.description}
                   </p>
                 </div>
-              </motion.div>
+              </div>
             ))
           )}
         </div>
@@ -927,15 +936,13 @@ export function BrowsePage({
 
         <div
           ref={continueScrollerRef}
-          className="flex items-start gap-4 overflow-x-auto no-scrollbar pb-2 scroll-smooth snap-x snap-mandatory"
+          className="flex items-start gap-4 overflow-x-auto no-scrollbar carousel-track pb-2 pt-1 -mt-1"
         >
           {history.length > 0 ? (
             history.map((entry: WatchHistoryItem) => (
-              <motion.div
+              <div
                 key={entry.id}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.16 }}
-                className="w-[240px] sm:w-[260px] shrink-0 snap-start group cursor-pointer"
+                className="w-[240px] sm:w-[260px] shrink-0 group cursor-pointer gpu-card transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1"
                 onClick={() =>
                   onWatchNow(
                     entry.tmdbId,
@@ -945,15 +952,15 @@ export function BrowsePage({
                   )
                 }
               >
-                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-slate-200 dark:bg-[#1B1D24] shadow-md ring-1 ring-white/40 dark:ring-white/10">
+                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden frosted-veil shadow-md ring-1 ring-white/40 dark:ring-white/10">
                   <MediaImage
                     src={getTmdbImageUrl(entry.backdropPath || entry.posterPath, 'w500')}
                     alt={entry.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
 
-                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-[10px] font-mono font-semibold text-white">
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/68 text-[10px] font-mono font-semibold text-white">
                     {entry.mediaType === 'tv' ? '10XP' : '40XP'}
                   </span>
 
@@ -964,7 +971,7 @@ export function BrowsePage({
                     }}
                     title="Remove from Continue Watching"
                     aria-label={`Remove ${entry.title}`}
-                    className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/55 text-white/80 hover:text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer"
+                    className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/68 text-white/80 hover:text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1002,14 +1009,12 @@ export function BrowsePage({
                     Resume
                   </span>
                 </div>
-              </motion.div>
+              </div>
             ))
           ) : !hasTmdbCredentials() ? (
             DEMO_CONTINUE_WATCHING.map((entry) => (
-              <motion.div
+              <div
                 key={entry.id}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.16 }}
                 onClick={() =>
                   onWatchNow(
                     entry.tmdbId,
@@ -1018,17 +1023,17 @@ export function BrowsePage({
                     entry.mediaType === 'tv' ? entry.episodeNumber || 1 : undefined,
                   )
                 }
-                className="w-[240px] sm:w-[260px] shrink-0 snap-start group cursor-pointer"
+                className="w-[240px] sm:w-[260px] shrink-0 group cursor-pointer gpu-card transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1"
               >
-                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-slate-200 dark:bg-[#1B1D24] shadow-md ring-1 ring-white/40 dark:ring-white/10">
+                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden frosted-veil shadow-md ring-1 ring-white/40 dark:ring-white/10">
                   <MediaImage
                     src={getTmdbImageUrl(entry.backdropPath || entry.posterPath, 'w500')}
                     alt={entry.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
 
-                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-[10px] font-mono font-semibold text-white">
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/68 text-[10px] font-mono font-semibold text-white">
                     {entry.xpLabel}
                   </span>
 
@@ -1063,17 +1068,15 @@ export function BrowsePage({
                     Resume
                   </span>
                 </div>
-              </motion.div>
+              </div>
             ))
           ) : (
             trendingRow.slice(0, 10).map((item) => {
               const mt = resolveMediaType(item);
               const title = getMediaTitle(item);
               return (
-                <motion.div
+                <div
                   key={`start_${item.id}`}
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.16 }}
                   onClick={() =>
                     onWatchNow(
                       item.id,
@@ -1082,16 +1085,16 @@ export function BrowsePage({
                       mt === 'tv' ? 1 : undefined,
                     )
                   }
-                  className="w-[240px] sm:w-[260px] shrink-0 snap-start group cursor-pointer"
+                  className="w-[240px] sm:w-[260px] shrink-0 group cursor-pointer gpu-card transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1"
                 >
-                  <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-slate-200 dark:bg-[#1B1D24] shadow-md ring-1 ring-white/40 dark:ring-white/10">
+                  <div className="relative aspect-[16/10] rounded-2xl overflow-hidden frosted-veil shadow-md ring-1 ring-white/40 dark:ring-white/10">
                     <MediaImage
                       src={getTmdbImageUrl(item.backdrop_path || item.poster_path, 'w500')}
                       alt={title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-[10px] font-mono font-semibold text-white">
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/68 text-[10px] font-mono font-semibold text-white">
                       {mt === 'tv' ? '10XP' : '40XP'}
                     </span>
                     <div className="absolute bottom-2.5 left-3 flex items-center gap-1.5 text-xs font-semibold text-white">
@@ -1102,7 +1105,7 @@ export function BrowsePage({
                   <h3 className="mt-2 text-[13.5px] font-semibold text-[#151924] dark:text-white truncate group-hover:text-[#E50914] transition-colors">
                     {title}
                   </h3>
-                </motion.div>
+                </div>
               );
             })
           )}
@@ -1126,7 +1129,7 @@ export function BrowsePage({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar carousel-track pb-1">
             <button
               onClick={() => setSelectedCategory('all')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${

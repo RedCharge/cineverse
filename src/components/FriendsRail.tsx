@@ -59,7 +59,7 @@ export function FriendsRail({
         {acceptedFriends.length === 0 ? (
           <button
             onClick={() => (user ? onNavigate('friends') : onOpenAuth())}
-            title="Find friends on CineVerse"
+            title="Find friends on RedCharger"
             className={`group flex items-center gap-2.5 text-slate-400 hover:text-[#E50914] transition-colors cursor-pointer ${
               expanded ? 'w-full px-2 py-2 rounded-xl hover:bg-white/60 dark:hover:bg-white/5' : ''
             }`}
