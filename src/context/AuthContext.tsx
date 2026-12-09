@@ -58,12 +58,77 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const SESSION_PROFILE_KEY = 'redcharger_session_profile';
+
+function readCachedProfile(expectedUid?: string): UserProfile | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(SESSION_PROFILE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as UserProfile;
+    if (!parsed?.uid) return null;
+    if (expectedUid && parsed.uid !== expectedUid) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedProfile(prof: UserProfile | null) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!prof) {
+      localStorage.removeItem(SESSION_PROFILE_KEY);
+      return;
+    }
+    const {
+      uid,
+      username,
+      usernameLower,
+      avatarUrl,
+      xp,
+      level,
+      rankTitle,
+      streakDays,
+      weeklyWatchMinutes,
+      weeklyGoalMinutes,
+      moviesWatchedCount,
+      totalMinutesWatched,
+      favoriteGenres,
+      achievements,
+    } = prof;
+    localStorage.setItem(
+      SESSION_PROFILE_KEY,
+      JSON.stringify({
+        uid,
+        username,
+        usernameLower,
+        avatarUrl,
+        xp,
+        level,
+        rankTitle,
+        streakDays,
+        weeklyWatchMinutes,
+        weeklyGoalMinutes,
+        moviesWatchedCount,
+        totalMinutesWatched,
+        favoriteGenres,
+        achievements,
+        isOnline: true,
+      }),
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { theme, setTheme } = useTheme();
-  const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [user, setUser] = useState<User | null>(() => auth.currentUser);
+  const [authReady, setAuthReady] = useState(() => Boolean(auth.currentUser));
+  const [profile, setProfile] = useState<UserProfile | null>(() =>
+    auth.currentUser ? readCachedProfile(auth.currentUser.uid) : null,
+  );
   const [settings, setSettings] = useState<UserPrivateSettings | null>(null);
   const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
   const [history, setHistory] = useState<WatchHistoryItem[]>([]);
@@ -75,9 +140,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [myParties, setMyParties] = useState<WatchPartyItem[]>([]);
 
   useEffect(() => {
+    let active = true;
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!active) return;
       setUser(firebaseUser);
       if (!firebaseUser) {
+        writeCachedProfile(null);
         setProfile(null);
         setSettings(null);
         setWatchlist([]);
@@ -92,23 +160,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      const cached = readCachedProfile(firebaseUser.uid);
+      if (cached) {
+        setProfile(cached);
+        setAuthReady(true);
+      }
+
       try {
         const { profile: initProfile, settings: initSettings } = await ensureUserInitialized(
           firebaseUser,
           theme,
         );
+        if (!active) return;
         setProfile(initProfile);
+        writeCachedProfile(initProfile);
         setSettings(initSettings);
         if (initSettings.theme === 'light' || initSettings.theme === 'dark') {
           setTheme(initSettings.theme);
         }
       } catch (err) {
-        console.error('Error initializing CineVerse user:', err);
+        console.error('Error initializing RedCharger user:', err);
       } finally {
-        setAuthReady(true);
+        if (active) setAuthReady(true);
       }
     });
-    return unsub;
+    return () => {
+      active = false;
+      unsub();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -120,14 +199,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsubProfile = onSnapshot(
       doc(db, 'users', uid),
       (snap) => {
-        if (snap.exists()) setProfile(snap.data() as UserProfile);
+        if (snap.exists()) {
+          const nextProfile = snap.data() as UserProfile;
+          setProfile(nextProfile);
+          writeCachedProfile(nextProfile);
+        }
       },
       (err) => handleFirestoreError(err, OperationType.GET, `users/${uid}`),
     );
     const unsubSettings = onSnapshot(
       doc(db, 'users', uid, 'private', 'settings'),
       (snap) => {
-        if (snap.exists()) setSettings(snap.data() as UserPrivateSettings);
+        if (snap.exists()) {
+          setSettings(snap.data() as UserPrivateSettings);
+        }
       },
       (err) => handleFirestoreError(err, OperationType.GET, `users/${uid}/private/settings`),
     );
@@ -360,6 +445,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    writeCachedProfile(null);
     if (auth.currentUser) {
       await setOnlineStatus(auth.currentUser.uid, false).catch(() => {});
     }

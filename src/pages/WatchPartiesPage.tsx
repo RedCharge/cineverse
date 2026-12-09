@@ -145,6 +145,7 @@ export function WatchPartiesPage({
 }: WatchPartiesPageProps) {
   const {
     user,
+    authReady,
     profile,
     publicParties,
     myParties,
@@ -428,6 +429,19 @@ export function WatchPartiesPage({
       episodeNumber: liveParty.mediaType === 'tv' ? partyEpisode : undefined,
     });
   }, [liveParty, activeServer, partySeason, partyEpisode]);
+
+  if (!authReady || (user && !profile)) {
+    return (
+      <div className="space-y-6">
+        <div className="h-12 w-60 rounded-2xl frosted-veil" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div key={idx} className="h-52 rounded-3xl frosted-veil" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (!user || !profile) {
     return (

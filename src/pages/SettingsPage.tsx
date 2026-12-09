@@ -15,7 +15,7 @@ interface SettingsPageProps {
 }
 
 export function SettingsPage({ onOpenAuth }: SettingsPageProps) {
-  const { user, profile, settings, changePassword, logout } = useAuth();
+  const { user, authReady, profile, settings, changePassword, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -197,7 +197,9 @@ export function SettingsPage({ onOpenAuth }: SettingsPageProps) {
         </div>
       </section>
 
-      {!user ? (
+      {!authReady ? (
+        <section className="h-44 rounded-3xl frosted-veil" />
+      ) : !user ? (
         <section className="rounded-3xl glass-panel p-8 text-center">
           <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
             Sign in to customize your profile, language, streaming country, notifications, and privacy.

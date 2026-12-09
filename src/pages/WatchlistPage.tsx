@@ -13,7 +13,7 @@ interface WatchlistPageProps {
 }
 
 export function WatchlistPage({ onSelectMedia, onOpenAuth }: WatchlistPageProps) {
-  const { user, watchlist } = useAuth();
+  const { user, authReady, watchlist } = useAuth();
   const [typeFilter, setTypeFilter] = useState<'all' | 'movie' | 'tv'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'watched'>('all');
   const [sortBy, setSortBy] = useState<'recent' | 'rating' | 'title'>('recent');
@@ -37,6 +37,19 @@ export function WatchlistPage({ onSelectMedia, onOpenAuth }: WatchlistPageProps)
         return tb - ta;
       });
   }, [watchlist, typeFilter, statusFilter, sortBy, searchTerm]);
+
+  if (!authReady) {
+    return (
+      <div className="space-y-6">
+        <div className="h-10 w-48 rounded-2xl frosted-veil" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {Array.from({ length: 10 }).map((_, idx) => (
+            <div key={idx} className="aspect-[2/3] rounded-2xl frosted-veil" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return (

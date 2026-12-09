@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { ThemeMode } from '../types/cineverse';
 
@@ -15,8 +15,10 @@ function applyThemeClass(mode: ThemeMode) {
   const root = document.documentElement;
   if (mode === 'dark') {
     root.classList.add('dark');
+    root.style.colorScheme = 'dark';
   } else {
     root.classList.remove('dark');
+    root.style.colorScheme = 'light';
   }
   try {
     localStorage.setItem(STORAGE_KEY, mode);
@@ -39,7 +41,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const themeRef = useRef<ThemeMode>(theme);
   const cleanupTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyThemeClass(themeRef.current);
     return () => {
       if (cleanupTimerRef.current !== null) {

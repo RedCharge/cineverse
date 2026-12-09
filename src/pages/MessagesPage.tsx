@@ -24,7 +24,7 @@ export function MessagesPage({
   onSelectMedia,
   onOpenAuth,
 }: MessagesPageProps) {
-  const { user, profile, friendships, friendProfiles, conversations } = useAuth();
+  const { user, authReady, profile, friendships, friendProfiles, conversations } = useAuth();
   const [selectedUid, setSelectedUid] = useState<string | null>(initialFriendUid || null);
   const [mobileShowThread, setMobileShowThread] = useState<boolean>(Boolean(initialFriendUid));
   const [fallbackProfiles, setFallbackProfiles] = useState<Record<string, UserProfile>>({});
@@ -139,6 +139,12 @@ export function MessagesPage({
     }, 280);
     return () => clearTimeout(timer);
   }, [movieSearch]);
+
+  if (!authReady || (user && !profile)) {
+    return (
+      <div className="rounded-3xl frosted-veil h-[calc(100vh-195px)] min-h-[460px]" />
+    );
+  }
 
   if (!user || !profile) {
     return (

@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>RedCharger — Stream Movies, TV Shows &amp; Watch Parties</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('cineverse_theme');
+          if (t !== 'light') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      })();
+    </script>
     <meta name="google-site-verification" content="zKLCK_bLzH5-vyo1akLE3m_rEe0RjeJpILznP2Db55E" />
     <meta
       name="description"

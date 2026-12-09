@@ -14,7 +14,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { markAllNotificationsRead, markNotificationRead } from '../services/cineverseDb';
+import {
+  markAllNotificationsRead,
+  markNotificationRead,
+  updateUserPrivateSettings,
+} from '../services/cineverseDb';
 import { getMediaTitle, getMediaYear, getTmdbImageUrl, tmdbService } from '../services/tmdb';
 import type { MediaType, NavPage, TmdbMediaItem } from '../types/cineverse';
 import { MediaImage } from './MediaImage';
@@ -59,7 +63,7 @@ export function TopBar({
   onOpenMobileMenu,
   onOpenAuth,
 }: TopBarProps) {
-  const { user, profile, notifications } = useAuth();
+  const { user, authReady, profile, notifications } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<TmdbMediaItem[]>([]);
@@ -350,7 +354,13 @@ export function TopBar({
         {/* Right: Theme Switcher, Notifications, Messages, User Profile */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
-            onClick={toggleTheme}
+            onClick={() => {
+              const nextTheme = theme === 'dark' ? 'light' : 'dark';
+              toggleTheme();
+              if (user) {
+                updateUserPrivateSettings(user.uid, { theme: nextTheme }).catch(() => {});
+              }
+            }}
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label="Toggle theme"
             className="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-white/10 transition-colors cursor-pointer"
@@ -470,25 +480,36 @@ export function TopBar({
           <PWAInstallButton />
 
           {/* User Profile Pill / Trigger */}
-          {user && profile ? (
+          {!authReady ? (
+            <div
+              aria-hidden="true"
+              className="flex items-center gap-2.5 pl-1 pr-2 py-1"
+            >
+              <div className="w-9 h-9 rounded-full frosted-veil shrink-0" />
+              <div className="hidden sm:block space-y-1.5">
+                <div className="w-16 h-3 rounded frosted-veil" />
+                <div className="w-10 h-2.5 rounded frosted-veil" />
+              </div>
+            </div>
+          ) : user ? (
             <button
               onClick={() => onNavigate('profile')}
               className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full hover:bg-white/70 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
             >
               <div className="w-9 h-9 rounded-full p-[2px] ring-2 ring-[#E50914] overflow-hidden shrink-0">
                 <MediaImage
-                  src={profile.avatarUrl}
-                  alt={profile.username}
+                  src={profile?.avatarUrl || user.photoURL}
+                  alt={profile?.username || user.displayName || 'Account'}
                   fallbackType="avatar"
                   className="w-full h-full rounded-full object-cover"
                 />
               </div>
               <div className="hidden sm:block text-left min-w-0">
                 <p className="text-[13px] font-semibold text-[#151924] dark:text-white leading-tight truncate max-w-[110px]">
-                  {profile.username}
+                  {profile?.username || user.displayName || 'Cinephile'}
                 </p>
                 <p className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 leading-tight">
-                  Level {profile.level}
+                  Level {profile?.level ?? 2}
                 </p>
               </div>
             </button>

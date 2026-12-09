@@ -17,7 +17,7 @@ export function FriendsRail({
   onOpenChatWithFriend,
   onOpenAuth,
 }: FriendsRailProps) {
-  const { user, friendships, friendProfiles } = useAuth();
+  const { user, authReady, friendships, friendProfiles } = useAuth();
   const [expanded, setExpanded] = useState(false);
 
   const acceptedFriends = friendships
@@ -44,7 +44,11 @@ export function FriendsRail({
 
       {/* Top Red Plus CTA */}
       <button
-        onClick={() => (user ? onOpenCreateParty() : onOpenAuth())}
+        onClick={() => {
+          if (!authReady) return;
+          if (user) onOpenCreateParty();
+          else onOpenAuth();
+        }}
         title="Start a Watch Party"
         className={`h-11 rounded-full bg-[#E50914] hover:bg-[#c80812] text-white flex items-center justify-center gap-2 shadow-lg shadow-[#E50914]/30 transition-colors cursor-pointer shrink-0 ${
           expanded ? 'w-full px-4' : 'w-11'
@@ -56,7 +60,13 @@ export function FriendsRail({
 
       {/* Friends Avatars Stack */}
       <div className="mt-7 flex-1 flex flex-col gap-4 overflow-y-auto no-scrollbar w-full items-center">
-        {acceptedFriends.length === 0 ? (
+        {!authReady ? (
+          <div className="flex flex-col gap-3 w-full items-center">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <span key={i} className="w-10 h-10 rounded-full frosted-veil" />
+            ))}
+          </div>
+        ) : acceptedFriends.length === 0 ? (
           <button
             onClick={() => (user ? onNavigate('friends') : onOpenAuth())}
             title="Find friends on RedCharger"

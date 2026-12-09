@@ -17,7 +17,7 @@ interface ProfilePageProps {
 }
 
 export function ProfilePage({ onSelectMedia, onOpenAuth }: ProfilePageProps) {
-  const { user, profile, history } = useAuth();
+  const { user, authReady, profile, history } = useAuth();
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [savingGenres, setSavingGenres] = useState(false);
 
@@ -27,6 +27,19 @@ export function ProfilePage({ onSelectMedia, onOpenAuth }: ProfilePageProps) {
       .then(setReviews)
       .catch(() => setReviews([]));
   }, [user]);
+
+  if (!authReady || (user && !profile)) {
+    return (
+      <div className="space-y-6">
+        <div className="h-44 rounded-3xl frosted-veil" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <div key={idx} className="h-24 rounded-2xl frosted-veil" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (!user || !profile) {
     return (

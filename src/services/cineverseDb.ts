@@ -124,8 +124,12 @@ export async function ensureUserInitialized(
   const settingsRef = doc(db, 'users', user.uid, 'private', 'settings');
 
   let profileSnap;
+  let settingsSnap;
   try {
-    profileSnap = await getDoc(profileRef);
+    [profileSnap, settingsSnap] = await Promise.all([
+      getDoc(profileRef),
+      getDoc(settingsRef),
+    ]);
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, profilePath);
   }
@@ -164,23 +168,15 @@ export async function ensureUserInitialized(
       handleFirestoreError(err, OperationType.CREATE, profilePath);
     }
   } else {
-    profile = profileSnap.data() as UserProfile;
-    try {
-      await updateDoc(profileRef, {
-        isOnline: true,
-        lastActiveAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, profilePath);
-    }
-  }
-
-  let settingsSnap;
-  try {
-    settingsSnap = await getDoc(settingsRef);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.GET, settingsPath);
+    profile = {
+      ...(profileSnap.data() as UserProfile),
+      isOnline: true,
+    };
+    updateDoc(profileRef, {
+      isOnline: true,
+      lastActiveAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }).catch(() => {});
   }
 
   let settings: UserPrivateSettings;

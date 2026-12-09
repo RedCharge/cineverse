@@ -18,7 +18,7 @@ interface FriendsPageProps {
 }
 
 export function FriendsPage({ onOpenChatWithFriend, onOpenAuth }: FriendsPageProps) {
-  const { user, profile, friendships, friendProfiles } = useAuth();
+  const { user, authReady, profile, friendships, friendProfiles } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<UserProfile[]>([]);
   const [searching, setSearching] = useState(false);
@@ -83,6 +83,15 @@ export function FriendsPage({ onOpenChatWithFriend, onOpenAuth }: FriendsPagePro
     () => friendships.filter((f) => f.status === 'accepted'),
     [friendships],
   );
+
+  if (!authReady || (user && !profile)) {
+    return (
+      <div className="space-y-5">
+        <div className="h-12 w-56 rounded-2xl frosted-veil" />
+        <div className="h-40 rounded-3xl frosted-veil" />
+      </div>
+    );
+  }
 
   if (!user || !profile) {
     return (
