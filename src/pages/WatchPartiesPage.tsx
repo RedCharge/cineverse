@@ -883,13 +883,22 @@ export function WatchPartiesPage({
                       </div>
                     )}
 
-                    <span
-                      title={getProviderSecurityProfile(activeServer).tradeOffNote}
-                      className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/12 border border-emerald-500/25 text-[10px] font-medium text-emerald-300"
-                    >
-                      <ShieldCheck className="w-3 h-3" />
-                      Protected
-                    </span>
+                    {(() => {
+                      const sec = getProviderSecurityProfile(activeServer);
+                      return (
+                        <span
+                          title={sec.tradeOffNote}
+                          className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-medium ${
+                            sec.sandbox
+                              ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-300'
+                              : 'bg-amber-500/12 border-amber-500/25 text-amber-300'
+                          }`}
+                        >
+                          <ShieldCheck className="w-3 h-3" />
+                          {sec.sandbox ? 'Sandboxed' : 'Standard'}
+                        </span>
+                      );
+                    })()}
 
                     <div className="inline-flex items-center p-0.5 rounded-xl bg-white/10">
                       {STREAM_SERVERS.map((srv) => (

@@ -26,15 +26,13 @@ export interface ProviderSecurityProfile {
   label: string;
   origin: string;
   /**
-   * Strictest practical sandbox permissions that still allow HLS/EME video players
-   * to run without exposing parent navigation or pop-ups:
-   * - OMITS: allow-popups, allow-popups-to-escape-sandbox, allow-top-navigation,
-   *          allow-top-navigation-by-user-activation, allow-modals
-   * - TRADE-OFF: allow-scripts + allow-same-origin are required so VidFast/VidEasy
-   *   players can run MSE/HLS scripts, DRM/EME, and storage on their own origin.
-   *   Cross-origin isolation still prevents access to the host app DOM/storage.
+   * Optional iframe sandbox permissions:
+   * - VidEasy runs with STRICT_PLAYER_SANDBOX (blocks popups & top-navigation).
+   * - VidFast blocks playback ("Please disable sandbox") when sandbox is set,
+   *   so sandbox is omitted for VidFast compatibility while keeping CSP frame-src,
+   *   origin validation, and postMessage sanitization active.
    */
-  sandbox: string;
+  sandbox?: string;
   allow: string;
   referrerPolicy: React.HTMLAttributeReferrerPolicy;
   tradeOffNote: string;
@@ -109,11 +107,11 @@ export const PROVIDER_SECURITY_PROFILES: Record<StreamServerId, ProviderSecurity
     id: 'vidfast',
     label: 'VidFast',
     origin: VIDFAST_ORIGIN,
-    sandbox: STRICT_PLAYER_SANDBOX,
+    sandbox: undefined,
     allow: SECURE_PLAYER_ALLOW,
     referrerPolicy: 'origin',
     tradeOffNote:
-      'Sandboxed without popups or top-navigation. Requires allow-scripts and allow-same-origin for MSE/HLS streaming; internal player overlays may still appear inside the frame.',
+      'VidFast refuses playback when sandboxed ("Please disable sandbox"), so iframe sandbox is disabled here for compatibility. Pop-ups/redirects from VidFast are not sandbox-blocked; switch to VidEasy for sandboxed pop-up protection.',
   },
   videasy: {
     id: 'videasy',

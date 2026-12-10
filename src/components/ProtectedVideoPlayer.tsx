@@ -110,10 +110,13 @@ export function ProtectedVideoPlayer({
         <div className="absolute inset-0 z-20 bg-[#0D0E12]/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center pointer-events-none">
           <div className="w-11 h-11 rounded-full border-2 border-white/20 border-t-[#E50914] animate-spin mb-4" />
           <p className="font-display text-sm sm:text-base font-bold text-white">
-            Loading {profile.label} Protected Player...
+            Loading {profile.label} Player...
           </p>
           <p className="text-xs text-slate-400 mt-1 font-mono tabular-nums">
-            {subtitleLabel || 'Sandbox redirect & pop-up guard active'}
+            {subtitleLabel ||
+              (profile.sandbox
+                ? 'Sandbox pop-up & redirect guard active'
+                : 'Origin & message guard active')}
           </p>
         </div>
       )}

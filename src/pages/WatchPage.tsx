@@ -581,13 +581,22 @@ export function WatchPage({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <span
-              title={getProviderSecurityProfile(activeServer).tradeOffNote}
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/12 border border-emerald-500/25 text-[11px] font-medium text-emerald-300"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Protected Frame</span>
-            </span>
+            {(() => {
+              const sec = getProviderSecurityProfile(activeServer);
+              return (
+                <span
+                  title={sec.tradeOffNote}
+                  className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium ${
+                    sec.sandbox
+                      ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-300'
+                      : 'bg-amber-500/12 border-amber-500/25 text-amber-300'
+                  }`}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{sec.sandbox ? 'Sandboxed Frame' : 'Standard Frame'}</span>
+                </span>
+              );
+            })()}
 
             <div className="inline-flex items-center p-0.5 rounded-xl bg-white/10">
               {STREAM_SERVERS.map((srv) => (
