@@ -269,6 +269,7 @@ export function Sidebar({
 
           <button
             onClick={() => {
+              if (!authReady) return;
               if (user) {
                 onOpenChallenges();
               } else {
@@ -276,9 +277,10 @@ export function Sidebar({
               }
               onCloseMobile();
             }}
-            className="mt-3.5 w-full py-2.5 px-3 rounded-xl bg-[#7A8DA6]/90 hover:bg-[#6A7D96] dark:bg-white/10 dark:hover:bg-white/15 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+            disabled={!authReady}
+            className="mt-3.5 w-full py-2.5 px-3 rounded-xl bg-[#7A8DA6]/90 hover:bg-[#6A7D96] dark:bg-white/10 dark:hover:bg-white/15 disabled:opacity-70 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
           >
-            {user ? 'View Challenges' : 'Start Tracking'}
+            {!authReady ? 'Syncing...' : user ? 'View Challenges' : 'Start Tracking'}
           </button>
         </div>
       </div>
