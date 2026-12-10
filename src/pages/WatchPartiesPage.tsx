@@ -5,6 +5,7 @@ import {
   Check,
   Clock,
   Copy,
+  ExternalLink,
   Film,
   Link2,
   Loader2,
@@ -17,7 +18,6 @@ import {
   RotateCw,
   Send,
   Share2,
-  ShieldCheck,
   Ticket,
   Timer,
   UserPlus,
@@ -40,10 +40,10 @@ import {
 import { getTmdbImageUrl } from '../services/tmdb';
 import {
   buildServerEmbedUrl,
-  getProviderSecurityProfile,
   parseVidFastMessage,
   STREAM_SERVERS,
   type StreamServerId,
+  VIDFAST_IFRAME_ALLOW,
 } from '../services/videoProviders';
 import type {
   MediaType,
@@ -52,7 +52,6 @@ import type {
   WatchPartyItem,
 } from '../types/cineverse';
 import { MediaImage } from '../components/MediaImage';
-import { ProtectedVideoPlayer } from '../components/ProtectedVideoPlayer';
 import { IconParties } from '../components/CineIcons';
 
 interface WatchPartiesPageProps {
@@ -178,7 +177,6 @@ export function WatchPartiesPage({
   // Full movie / episode screening inside the Watch Party room
   const [watchMode, setWatchMode] = useState<'movie' | 'trailer'>('movie');
   const [activeServer, setActiveServer] = useState<StreamServerId>('vidfast');
-  const [partyRetryNonce, setPartyRetryNonce] = useState(0);
   const [partySeason, setPartySeason] = useState(1);
   const [partyEpisode, setPartyEpisode] = useState(1);
 
@@ -762,23 +760,17 @@ export function WatchPartiesPage({
             <div className="rounded-3xl overflow-hidden bg-[#121318] border border-white/12 shadow-xl">
               <div className="aspect-video w-full bg-black relative overflow-hidden">
                 {watchMode === 'movie' && partyEmbed?.ok ? (
-                  <ProtectedVideoPlayer
-                    server={activeServer}
-                    embedUrl={partyEmbed.embedUrl}
+                  <iframe
+                    key={`${partyEmbed.embedUrl}`}
+                    src={partyEmbed.embedUrl}
                     title={`${liveParty.movieTitle} Watch Party Player`}
-                    subtitleLabel={
-                      liveParty.mediaType === 'tv'
-                        ? `TMDB #${liveParty.tmdbId} · S${partySeason} E${partyEpisode}`
-                        : `TMDB #${liveParty.tmdbId}`
-                    }
-                    retryNonce={partyRetryNonce}
-                    hasTrailer={Boolean(liveParty.trailerKey && !liveParty.trailerKey.startsWith('demo_'))}
-                    onSwitchServer={(nextSrv) => {
-                      setActiveServer(nextSrv);
-                      setPartyRetryNonce((n) => n + 1);
+                    className="w-full h-full border-0 block"
+                    allow={VIDFAST_IFRAME_ALLOW}
+                    referrerPolicy={activeServer === 'videasy' ? 'no-referrer' : 'origin'}
+                    allowFullScreen
+                    onError={() => {
+                      if (activeServer === 'vidfast') setActiveServer('videasy');
                     }}
-                    onOpenTrailer={() => setWatchMode('trailer')}
-                    onReload={() => setPartyRetryNonce((n) => n + 1)}
                   />
                 ) : liveParty.trailerKey && !liveParty.trailerKey.startsWith('demo_') ? (
                   <iframe
@@ -883,32 +875,12 @@ export function WatchPartiesPage({
                       </div>
                     )}
 
-                    {(() => {
-                      const sec = getProviderSecurityProfile(activeServer);
-                      return (
-                        <span
-                          title={sec.tradeOffNote}
-                          className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-medium ${
-                            sec.sandbox
-                              ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-300'
-                              : 'bg-amber-500/12 border-amber-500/25 text-amber-300'
-                          }`}
-                        >
-                          <ShieldCheck className="w-3 h-3" />
-                          {sec.sandbox ? 'Sandboxed' : 'Standard'}
-                        </span>
-                      );
-                    })()}
-
                     <div className="inline-flex items-center p-0.5 rounded-xl bg-white/10">
                       {STREAM_SERVERS.map((srv) => (
                         <button
                           key={srv.id}
                           type="button"
-                          onClick={() => {
-                            setActiveServer(srv.id);
-                            setPartyRetryNonce((n) => n + 1);
-                          }}
+                          onClick={() => setActiveServer(srv.id)}
                           className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                             activeServer === srv.id
                               ? 'bg-[#E50914] text-white'
@@ -920,15 +892,17 @@ export function WatchPartiesPage({
                       ))}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setPartyRetryNonce((n) => n + 1)}
-                      title="Reload video player"
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors cursor-pointer"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Reload</span>
-                    </button>
+                    {partyEmbed?.ok && (
+                      <a
+                        href={partyEmbed.embedUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        New Tab
+                      </a>
+                    )}
                   </div>
                 ) : (
                   !isMember ? null : (

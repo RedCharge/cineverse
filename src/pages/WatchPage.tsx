@@ -4,14 +4,15 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Film,
   Info,
   ListVideo,
+  Loader2,
   Maximize2,
   Minimize2,
   Play,
   RefreshCw,
-  ShieldCheck,
   Star,
   Tv,
 } from 'lucide-react';
@@ -26,11 +27,11 @@ import {
 } from '../services/tmdb';
 import {
   buildServerEmbedUrl,
-  getProviderSecurityProfile,
   parseVidFastMessage,
   STREAM_SERVERS,
   type StreamServerId,
   validatePlaybackParams,
+  VIDFAST_IFRAME_ALLOW,
 } from '../services/videoProviders';
 import type {
   MediaType,
@@ -40,7 +41,6 @@ import type {
   TmdbVideo,
 } from '../types/cineverse';
 import { MediaImage } from '../components/MediaImage';
-import { ProtectedVideoPlayer } from '../components/ProtectedVideoPlayer';
 import { TmdbStatusBanner } from '../components/TmdbStatusBanner';
 import { TrailerModal } from '../components/TrailerModal';
 import { applySeoMetadata, buildMediaStructuredData } from '../utils/seo';
@@ -55,6 +55,10 @@ interface WatchPageProps {
   onBackToBrowse: () => void;
   onRequireAuth: () => void;
 }
+
+type PlayerStatus = 'loading' | 'loaded' | 'timeout' | 'error';
+
+const PLAYER_LOAD_TIMEOUT_MS = 8500;
 
 export function WatchPage({
   tmdbId,
@@ -87,6 +91,8 @@ export function WatchPage({
   const [loadingSeason, setLoadingSeason] = useState(false);
 
   const [activeServer, setActiveServer] = useState<StreamServerId>('vidfast');
+  const [playerStatus, setPlayerStatus] = useState<PlayerStatus>('loading');
+  const [playerErrorText, setPlayerErrorText] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
@@ -99,6 +105,8 @@ export function WatchPage({
 
   useEffect(() => {
     setActiveServer('vidfast');
+    setPlayerStatus('loading');
+    setPlayerErrorText(null);
     if (mediaType === 'tv') {
       setSelectedSeason(seasonNumber >= 1 ? seasonNumber : 1);
       setSelectedEpisode(episodeNumber >= 1 ? episodeNumber : 1);
@@ -215,6 +223,31 @@ export function WatchPage({
       active = false;
     };
   }, [tmdbId, mediaType, selectedSeason, lang, paramCheck.ok]);
+
+  useEffect(() => {
+    if (!embedResolution.ok) {
+      setPlayerStatus('error');
+      setPlayerErrorText(embedResolution.error);
+      return;
+    }
+
+    setPlayerStatus('loading');
+    setPlayerErrorText(null);
+
+    const timer = window.setTimeout(() => {
+      setPlayerStatus((prev) => (prev === 'loading' ? 'timeout' : prev));
+    }, PLAYER_LOAD_TIMEOUT_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [embedResolution, retryNonce]);
+
+  useEffect(() => {
+    if (playerStatus === 'timeout' && activeServer === 'vidfast') {
+      setActiveServer('videasy');
+      setPlayerStatus('loading');
+      setRetryNonce((n) => n + 1);
+    }
+  }, [playerStatus, activeServer]);
 
   useEffect(() => {
     const doc = document as Document & { webkitFullscreenElement?: Element | null };
@@ -456,11 +489,8 @@ export function WatchPage({
   };
 
   const handleRetryPlayer = () => {
-    setRetryNonce((n) => n + 1);
-  };
-
-  const handleSelectServer = (srv: StreamServerId) => {
-    setActiveServer(srv);
+    setPlayerStatus('loading');
+    setPlayerErrorText(null);
     setRetryNonce((n) => n + 1);
   };
 
@@ -539,24 +569,94 @@ export function WatchPage({
           ref={playerContainerRef}
           className="relative w-full aspect-video max-h-[78vh] bg-black overflow-hidden"
         >
-          <ProtectedVideoPlayer
-            server={activeServer}
-            embedUrl={embedResolution.ok ? embedResolution.embedUrl : null}
-            title={
-              mediaType === 'tv'
-                ? `${title} Season ${selectedSeason} Episode ${selectedEpisode}`
-                : title
-            }
-            subtitleLabel={`TMDB #${tmdbId}${
-              mediaType === 'tv' ? ` · S${selectedSeason} E${selectedEpisode}` : ''
-            }`}
-            retryNonce={retryNonce}
-            hasTrailer={videos.length > 0}
-            iframeRef={iframeRef}
-            onSwitchServer={handleSelectServer}
-            onOpenTrailer={() => setTrailerOpen(true)}
-            onReload={handleRetryPlayer}
-          />
+          {embedResolution.ok ? (
+            <iframe
+              ref={iframeRef}
+              key={`${embedResolution.embedUrl}_${retryNonce}`}
+              src={embedResolution.embedUrl}
+              title={
+                mediaType === 'tv'
+                  ? `${title} Season ${selectedSeason} Episode ${selectedEpisode}`
+                  : title
+              }
+              className="w-full h-full border-0 block"
+              allow={VIDFAST_IFRAME_ALLOW}
+              referrerPolicy={activeServer === 'videasy' ? 'no-referrer' : 'origin'}
+              allowFullScreen
+              onLoad={() => setPlayerStatus('loaded')}
+              onError={() => {
+                if (activeServer === 'vidfast') {
+                  setActiveServer('videasy');
+                  setPlayerStatus('loading');
+                  setRetryNonce((n) => n + 1);
+                } else {
+                  setPlayerStatus('error');
+                  setPlayerErrorText(
+                    'The video stream host could not be reached inside this browser frame.',
+                  );
+                }
+              }}
+            />
+          ) : null}
+
+          {playerStatus === 'loading' && (
+            <div className="absolute inset-0 bg-[#0B0C10]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+              <Loader2 className="w-9 h-9 text-[#E50914] animate-spin mb-3" />
+              <p className="text-sm font-semibold text-white">
+                Connecting to {activeServer === 'videasy' ? 'VidEasy' : 'VidFast'} Stream...
+              </p>
+              <p className="text-xs text-slate-400 mt-1">
+                TMDB #{tmdbId}
+                {mediaType === 'tv' ? ` · S${selectedSeason} E${selectedEpisode}` : ''}
+              </p>
+            </div>
+          )}
+
+          {(playerStatus === 'timeout' || playerStatus === 'error') && (
+            <div className="absolute inset-0 bg-[#0B0C10]/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-10">
+              <div className="w-12 h-12 rounded-2xl bg-red-500/15 text-[#E50914] flex items-center justify-center mb-3">
+                <AlertTriangle className="w-6 h-6" />
+              </div>
+              <h2 className="font-display text-lg font-bold text-white mb-1.5">
+                {playerStatus === 'error'
+                  ? 'Playback Stream Unavailable'
+                  : 'Player Is Taking Longer Than Expected'}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 max-w-md mb-5">
+                {playerErrorText ||
+                  'Your network, DNS filter, or embedded iframe policy may be blocking the external stream host.'}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  onClick={handleRetryPlayer}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E50914] hover:bg-[#c80812] text-white text-xs font-semibold cursor-pointer"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Retry Player
+                </button>
+                {embedResolution.ok && (
+                  <a
+                    href={embedResolution.embedUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Open in New Tab
+                  </a>
+                )}
+                {videos.length > 0 && (
+                  <button
+                    onClick={() => setTrailerOpen(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <Film className="w-4 h-4" />
+                    Official Trailer
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Real Player Utility Bar */}
@@ -581,29 +681,17 @@ export function WatchPage({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            {(() => {
-              const sec = getProviderSecurityProfile(activeServer);
-              return (
-                <span
-                  title={sec.tradeOffNote}
-                  className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium ${
-                    sec.sandbox
-                      ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-300'
-                      : 'bg-amber-500/12 border-amber-500/25 text-amber-300'
-                  }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>{sec.sandbox ? 'Sandboxed Frame' : 'Standard Frame'}</span>
-                </span>
-              );
-            })()}
-
             <div className="inline-flex items-center p-0.5 rounded-xl bg-white/10">
               {STREAM_SERVERS.map((srv) => (
                 <button
                   key={srv.id}
                   type="button"
-                  onClick={() => handleSelectServer(srv.id)}
+                  onClick={() => {
+                    setActiveServer(srv.id);
+                    setPlayerStatus('loading');
+                    setPlayerErrorText(null);
+                    setRetryNonce((n) => n + 1);
+                  }}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeServer === srv.id
                       ? 'bg-[#E50914] text-white'
@@ -647,8 +735,21 @@ export function WatchPage({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>Reload Player</span>
+              <span className="hidden sm:inline">Retry</span>
             </button>
+
+            {embedResolution.ok && (
+              <a
+                href={embedResolution.embedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors"
+                title="Open direct player URL in a new tab"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">New Tab</span>
+              </a>
+            )}
 
             <button
               onClick={handleToggleFullscreen}

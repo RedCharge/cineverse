@@ -21,23 +21,6 @@ export interface StreamServerOption {
   label: string;
 }
 
-export interface ProviderSecurityProfile {
-  id: StreamServerId;
-  label: string;
-  origin: string;
-  /**
-   * Optional iframe sandbox permissions:
-   * - VidEasy runs with STRICT_PLAYER_SANDBOX (blocks popups & top-navigation).
-   * - VidFast blocks playback ("Please disable sandbox") when sandbox is set,
-   *   so sandbox is omitted for VidFast compatibility while keeping CSP frame-src,
-   *   origin validation, and postMessage sanitization active.
-   */
-  sandbox?: string;
-  allow: string;
-  referrerPolicy: React.HTMLAttributeReferrerPolicy;
-  tradeOffNote: string;
-}
-
 export const STREAM_SERVERS: StreamServerOption[] = [
   { id: 'vidfast', label: 'VidFast' },
   { id: 'videasy', label: 'VidEasy' },
@@ -45,126 +28,8 @@ export const STREAM_SERVERS: StreamServerOption[] = [
 
 export const VIDFAST_ORIGIN = 'https://vidfast.vc';
 export const VIDEASY_ORIGIN = 'https://vidnest.pro';
-export const VIDEASY_TELEMETRY_ORIGIN = 'https://videasy.xyz';
-
-export const ALLOWED_PROVIDER_ORIGINS: ReadonlySet<string> = new Set([
-  VIDFAST_ORIGIN,
-  VIDEASY_ORIGIN,
-  VIDEASY_TELEMETRY_ORIGIN,
-]);
-
-export const SECURE_PLAYER_ALLOW =
-  'autoplay; fullscreen; encrypted-media; picture-in-picture';
-
-/** Backwards-compatible alias kept for existing imports */
-export const VIDFAST_IFRAME_ALLOW = SECURE_PLAYER_ALLOW;
-
-/**
- * Strictly omits allow-popups, allow-popups-to-escape-sandbox,
- * allow-top-navigation, allow-top-navigation-by-user-activation, and allow-modals.
- */
-export const STRICT_PLAYER_SANDBOX =
-  'allow-scripts allow-same-origin allow-forms allow-presentation';
-
-/**
- * Configurable list of known unwanted advertising, popunder, and redirect domains.
- * Enforced for embed URL validation, link filtering, and postMessage sanitization.
- * Note: Browser Same-Origin Policy prevents parent JS from intercepting network
- * requests initiated internally inside a cross-origin provider iframe.
- */
-export const BLOCKED_AD_DOMAINS: readonly string[] = [
-  'doubleclick.net',
-  'googlesyndication.com',
-  'googleadservices.com',
-  'popads.net',
-  'popcash.net',
-  'propellerads.com',
-  'adsterra.com',
-  'adsterra.org',
-  'exoclick.com',
-  'juicyads.com',
-  'trafficjunky.net',
-  'hilltopads.net',
-  'clickadu.com',
-  'admaven.com',
-  'monetag.com',
-  'onclickalgo.com',
-  'acscdn.com',
-  'outbrain.com',
-  'taboola.com',
-  'revcontent.com',
-  'mgid.com',
-  'adcash.com',
-  'pushame.com',
-  'tsyndicate.com',
-  'realsrv.com',
-  'chaturbate.com',
-  'stripchat.com',
-];
-
-export const PROVIDER_SECURITY_PROFILES: Record<StreamServerId, ProviderSecurityProfile> = {
-  vidfast: {
-    id: 'vidfast',
-    label: 'VidFast',
-    origin: VIDFAST_ORIGIN,
-    sandbox: undefined,
-    allow: SECURE_PLAYER_ALLOW,
-    referrerPolicy: 'origin',
-    tradeOffNote:
-      'VidFast refuses playback when sandboxed ("Please disable sandbox"), so iframe sandbox is disabled here for compatibility. Pop-ups/redirects from VidFast are not sandbox-blocked; switch to VidEasy for sandboxed pop-up protection.',
-  },
-  videasy: {
-    id: 'videasy',
-    label: 'VidEasy',
-    origin: VIDEASY_ORIGIN,
-    sandbox: STRICT_PLAYER_SANDBOX,
-    allow: SECURE_PLAYER_ALLOW,
-    referrerPolicy: 'no-referrer',
-    tradeOffNote:
-      'Sandboxed without popups or top-navigation with no-referrer policy. Requires allow-scripts and allow-same-origin for HLS playback; internal player ads cannot be stripped cross-origin.',
-  },
-};
-
-export function getProviderSecurityProfile(server: StreamServerId): ProviderSecurityProfile {
-  return PROVIDER_SECURITY_PROFILES[server] || PROVIDER_SECURITY_PROFILES.vidfast;
-}
-
-export function isBlockedAdDomain(urlOrHost: string): boolean {
-  if (!urlOrHost || typeof urlOrHost !== 'string') return false;
-  let hostname = urlOrHost.trim().toLowerCase();
-  try {
-    if (hostname.includes('://')) {
-      hostname = new URL(hostname).hostname.toLowerCase();
-    } else {
-      hostname = hostname.split('/')[0].split(':')[0];
-    }
-  } catch {
-    return false;
-  }
-  if (!hostname) return false;
-  return BLOCKED_AD_DOMAINS.some(
-    (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
-  );
-}
-
-export function isAllowedProviderEmbedUrl(
-  rawUrl: string,
-  expectedServer?: StreamServerId,
-): boolean {
-  if (!rawUrl || typeof rawUrl !== 'string') return false;
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== 'https:') return false;
-    if (isBlockedAdDomain(parsed.hostname)) return false;
-    if (expectedServer) {
-      const profile = getProviderSecurityProfile(expectedServer);
-      return parsed.origin === profile.origin;
-    }
-    return parsed.origin === VIDFAST_ORIGIN || parsed.origin === VIDEASY_ORIGIN;
-  } catch {
-    return false;
-  }
-}
+export const VIDFAST_IFRAME_ALLOW =
+  'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share';
 
 const MAX_TMDB_ID = 999_999_999;
 const MAX_SEASON = 200;
@@ -247,8 +112,7 @@ export function buildServerEmbedUrl(
   }
 
   const { mediaType, tmdbId, seasonNumber, episodeNumber } = validation.data;
-  const profile = getProviderSecurityProfile(server);
-  const origin = profile.origin;
+  const origin = server === 'videasy' ? VIDEASY_ORIGIN : VIDFAST_ORIGIN;
   const rawUrl =
     mediaType === 'tv'
       ? `${origin}/tv/${tmdbId}/${seasonNumber}/${episodeNumber}`
@@ -256,8 +120,8 @@ export function buildServerEmbedUrl(
 
   try {
     const parsed = new URL(rawUrl);
-    if (!isAllowedProviderEmbedUrl(parsed.toString(), server)) {
-      return { ok: false, error: 'Playback URL failed HTTPS origin & domain validation.' };
+    if (parsed.protocol !== 'https:' || parsed.origin !== origin) {
+      return { ok: false, error: 'Playback URL failed HTTPS origin validation.' };
     }
     return {
       ok: true,
@@ -279,34 +143,15 @@ export function buildVidFastEmbedUrl(input: {
   return buildServerEmbedUrl('vidfast', input);
 }
 
-const SUSPICIOUS_MESSAGE_KEYS = [
-  'redirect',
-  'redirectUrl',
-  'openUrl',
-  'popup',
-  'topLocation',
-  'navigate',
-  'location',
-];
-
-function containsBlockedDomainInObject(obj: Record<string, unknown>): boolean {
-  for (const [key, val] of Object.entries(obj)) {
-    if (SUSPICIOUS_MESSAGE_KEYS.includes(key)) {
-      return true;
-    }
-    if (typeof val === 'string' && val.includes('://') && isBlockedAdDomain(val)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /**
  * Parses optional postMessage progress updates from VidFast or VidEasy.
- * Rejects untrusted origins, redirect payloads, or blocked advertising URLs.
  */
 export function parseVidFastMessage(event: MessageEvent): VidFastTelemetry | null {
-  if (!ALLOWED_PROVIDER_ORIGINS.has(event.origin)) {
+  if (
+    event.origin !== VIDFAST_ORIGIN &&
+    event.origin !== VIDEASY_ORIGIN &&
+    event.origin !== 'https://videasy.xyz'
+  ) {
     return null;
   }
 
@@ -321,13 +166,10 @@ export function parseVidFastMessage(event: MessageEvent): VidFastTelemetry | nul
   if (!rawData || typeof rawData !== 'object') return null;
 
   const raw = rawData as Record<string, unknown>;
-  if (containsBlockedDomainInObject(raw)) return null;
-
   const payload =
     raw.data && typeof raw.data === 'object'
       ? (raw.data as Record<string, unknown>)
       : raw;
-  if (containsBlockedDomainInObject(payload)) return null;
 
   const currentTime =
     typeof payload.currentTime === 'number' && Number.isFinite(payload.currentTime)
@@ -352,13 +194,6 @@ export function parseVidFastMessage(event: MessageEvent): VidFastTelemetry | nul
       : typeof raw.type === 'string'
       ? raw.type
       : undefined;
-
-  if (
-    eventName &&
-    /redirect|popup|navigate|open/i.test(eventName)
-  ) {
-    return null;
-  }
 
   if (currentTime === undefined && duration === undefined && !eventName) {
     return null;
