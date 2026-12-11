@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import {
+  AlertTriangle,
   ArrowLeft,
   Check,
   Clock,
@@ -761,12 +762,23 @@ export function WatchPartiesPage({
               <div className="aspect-video w-full bg-black relative overflow-hidden">
                 {watchMode === 'movie' && partyEmbed?.ok ? (
                   <iframe
+                    id={activeServer === 'vidbolt' ? 'vidbolt-player' : undefined}
                     key={`${partyEmbed.embedUrl}`}
                     src={partyEmbed.embedUrl}
                     title={`${liveParty.movieTitle} Watch Party Player`}
                     className="w-full h-full border-0 block"
-                    allow={VIDFAST_IFRAME_ALLOW}
-                    referrerPolicy={activeServer === 'videasy' ? 'no-referrer' : 'origin'}
+                    allow={
+                      activeServer === 'vidbolt'
+                        ? 'autoplay; encrypted-media; picture-in-picture; fullscreen'
+                        : VIDFAST_IFRAME_ALLOW
+                    }
+                    referrerPolicy={
+                      activeServer === 'videasy'
+                        ? 'no-referrer'
+                        : activeServer === 'vidbolt'
+                        ? undefined
+                        : 'origin'
+                    }
                     allowFullScreen
                     onError={() => {
                       if (activeServer === 'vidfast') setActiveServer('videasy');
@@ -875,6 +887,11 @@ export function WatchPartiesPage({
                       </div>
                     )}
 
+                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-400/25 text-[11px] font-medium text-amber-300">
+                      <AlertTriangle className="w-3 h-3 shrink-0" />
+                      <span>Not playing? Switch server</span>
+                    </span>
+
                     <div className="inline-flex items-center p-0.5 rounded-xl bg-white/10">
                       {STREAM_SERVERS.map((srv) => (
                         <button
@@ -892,7 +909,7 @@ export function WatchPartiesPage({
                       ))}
                     </div>
 
-                    {partyEmbed?.ok && (
+                    {partyEmbed?.ok && activeServer !== 'vidbolt' && (
                       <a
                         href={partyEmbed.embedUrl}
                         target="_blank"

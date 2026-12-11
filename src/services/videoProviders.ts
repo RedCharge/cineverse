@@ -14,7 +14,7 @@ export interface VidFastTelemetry {
   eventName?: string;
 }
 
-export type StreamServerId = 'vidfast' | 'videasy';
+export type StreamServerId = 'vidfast' | 'videasy' | 'vidbolt';
 
 export interface StreamServerOption {
   id: StreamServerId;
@@ -24,10 +24,16 @@ export interface StreamServerOption {
 export const STREAM_SERVERS: StreamServerOption[] = [
   { id: 'vidfast', label: 'VidFast' },
   { id: 'videasy', label: 'VidEasy' },
+  { id: 'vidbolt', label: 'VidBolt' },
 ];
+
+export function getServerLabel(server: StreamServerId): string {
+  return STREAM_SERVERS.find((s) => s.id === server)?.label ?? 'VidFast';
+}
 
 export const VIDFAST_ORIGIN = 'https://vidfast.vc';
 export const VIDEASY_ORIGIN = 'https://vidnest.pro';
+export const VIDBOLT_ORIGIN = 'https://vidbolt.pro';
 export const VIDFAST_IFRAME_ALLOW =
   'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share';
 
@@ -112,7 +118,12 @@ export function buildServerEmbedUrl(
   }
 
   const { mediaType, tmdbId, seasonNumber, episodeNumber } = validation.data;
-  const origin = server === 'videasy' ? VIDEASY_ORIGIN : VIDFAST_ORIGIN;
+  const origin =
+    server === 'videasy'
+      ? VIDEASY_ORIGIN
+      : server === 'vidbolt'
+      ? VIDBOLT_ORIGIN
+      : VIDFAST_ORIGIN;
   const rawUrl =
     mediaType === 'tv'
       ? `${origin}/tv/${tmdbId}/${seasonNumber}/${episodeNumber}`
@@ -150,6 +161,8 @@ export function parseVidFastMessage(event: MessageEvent): VidFastTelemetry | nul
   if (
     event.origin !== VIDFAST_ORIGIN &&
     event.origin !== VIDEASY_ORIGIN &&
+    event.origin !== VIDBOLT_ORIGIN &&
+    event.origin !== 'https://vidbolt.xyz' &&
     event.origin !== 'https://videasy.xyz'
   ) {
     return null;

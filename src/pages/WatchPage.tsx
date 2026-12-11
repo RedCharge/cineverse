@@ -27,6 +27,7 @@ import {
 } from '../services/tmdb';
 import {
   buildServerEmbedUrl,
+  getServerLabel,
   parseVidFastMessage,
   STREAM_SERVERS,
   type StreamServerId,
@@ -572,6 +573,7 @@ export function WatchPage({
           {embedResolution.ok ? (
             <iframe
               ref={iframeRef}
+              id={activeServer === 'vidbolt' ? 'vidbolt-player' : undefined}
               key={`${embedResolution.embedUrl}_${retryNonce}`}
               src={embedResolution.embedUrl}
               title={
@@ -580,8 +582,18 @@ export function WatchPage({
                   : title
               }
               className="w-full h-full border-0 block"
-              allow={VIDFAST_IFRAME_ALLOW}
-              referrerPolicy={activeServer === 'videasy' ? 'no-referrer' : 'origin'}
+              allow={
+                activeServer === 'vidbolt'
+                  ? 'autoplay; encrypted-media; picture-in-picture; fullscreen'
+                  : VIDFAST_IFRAME_ALLOW
+              }
+              referrerPolicy={
+                activeServer === 'videasy'
+                  ? 'no-referrer'
+                  : activeServer === 'vidbolt'
+                  ? undefined
+                  : 'origin'
+              }
               allowFullScreen
               onLoad={() => setPlayerStatus('loaded')}
               onError={() => {
@@ -603,7 +615,7 @@ export function WatchPage({
             <div className="absolute inset-0 bg-[#0B0C10]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center pointer-events-none">
               <Loader2 className="w-9 h-9 text-[#E50914] animate-spin mb-3" />
               <p className="text-sm font-semibold text-white">
-                Connecting to {activeServer === 'videasy' ? 'VidEasy' : 'VidFast'} Stream...
+                Connecting to {getServerLabel(activeServer)} Stream...
               </p>
               <p className="text-xs text-slate-400 mt-1">
                 TMDB #{tmdbId}
@@ -624,17 +636,32 @@ export function WatchPage({
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 max-w-md mb-5">
                 {playerErrorText ||
-                  'Your network, DNS filter, or embedded iframe policy may be blocking the external stream host.'}
+                  'Not playing? Switch to another server below, or retry the player.'}
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                {STREAM_SERVERS.filter((srv) => srv.id !== activeServer).map((srv) => (
+                  <button
+                    key={srv.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveServer(srv.id);
+                      setPlayerStatus('loading');
+                      setPlayerErrorText(null);
+                      setRetryNonce((n) => n + 1);
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E50914] hover:bg-[#c80812] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Switch to {srv.label}
+                  </button>
+                ))}
                 <button
                   onClick={handleRetryPlayer}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E50914] hover:bg-[#c80812] text-white text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Retry Player
                 </button>
-                {embedResolution.ok && (
+                {embedResolution.ok && activeServer !== 'vidbolt' && (
                   <a
                     href={embedResolution.embedUrl}
                     target="_blank"
@@ -681,6 +708,11 @@ export function WatchPage({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/25 text-[11px] font-medium text-amber-300">
+              <AlertTriangle className="w-3 h-3 shrink-0" />
+              <span>Not playing? Switch server</span>
+            </span>
+
             <div className="inline-flex items-center p-0.5 rounded-xl bg-white/10">
               {STREAM_SERVERS.map((srv) => (
                 <button
@@ -738,7 +770,7 @@ export function WatchPage({
               <span className="hidden sm:inline">Retry</span>
             </button>
 
-            {embedResolution.ok && (
+            {embedResolution.ok && activeServer !== 'vidbolt' && (
               <a
                 href={embedResolution.embedUrl}
                 target="_blank"
