@@ -246,6 +246,37 @@
         "recipientId", "senderId", "senderName", "senderAvatar",
         "type", "title", "body", "refId", "read", "createdAt"
       ]
+    },
+    "NollywoodMovie": {
+      "title": "NollywoodMovie",
+      "description": "Server-synchronized metadata for an authorized, embeddable YouTube Nollywood film.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^[A-Za-z0-9_\\-]{11}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "channelId": { "type": "string", "maxLength": 64 },
+        "channelTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "thumbnailUrl": { "type": "string", "maxLength": 300 },
+        "thumbnailHighUrl": { "type": "string", "maxLength": 300 },
+        "durationSeconds": { "type": "number" },
+        "durationFormatted": { "type": "string", "maxLength": 24 },
+        "viewCount": { "type": "number" },
+        "likeCount": { "type": "number" },
+        "categories": { "type": "array" },
+        "tags": { "type": "array" },
+        "embeddable": { "type": "boolean" },
+        "privacyStatus": { "type": "string", "maxLength": 24 },
+        "sourceType": { "type": "string", "enum": ["channel_upload", "youtube_search"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "videoId", "title", "description", "channelId", "channelTitle",
+        "publishedAt", "thumbnailUrl", "thumbnailHighUrl", "durationSeconds",
+        "durationFormatted", "viewCount", "likeCount", "categories", "tags",
+        "embeddable", "privacyStatus", "sourceType", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -296,6 +327,10 @@
     "/parties/{partyId}/messages/{messageId}": {
       "schema": { "$ref": "#/entities/PartyMessage" },
       "description": "Group chat messages inside a watch party."
+    },
+    "/nollywood_movies/{videoId}": {
+      "schema": { "$ref": "#/entities/NollywoodMovie" },
+      "description": "Server-managed catalog metadata for embeddable YouTube Nollywood movies."
     }
   }
 }

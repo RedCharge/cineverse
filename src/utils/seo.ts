@@ -127,6 +127,12 @@ export function applyPageSeo(page: NavPage) {
         'Browse popular movies, theatrical releases, sci-fi, thrillers, comedy, animation, and top-rated cinema on RedCharger.',
       schemaType: 'CollectionPage',
     },
+    nollywood: {
+      title: 'Nollywood Movies — Official Nigerian Cinema | RedCharger',
+      description:
+        'Watch the latest and most popular full-length Nollywood drama, comedy, action, and romance movies directly from authorized Nigerian YouTube channels on RedCharger.',
+      schemaType: 'CollectionPage',
+    },
     tv: {
       title: 'Trending & Top-Rated TV Series Guides | RedCharger',
       description:

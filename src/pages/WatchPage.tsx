@@ -105,7 +105,7 @@ export function WatchPage({
   const lastTelemetrySyncRef = useRef<number>(0);
 
   useEffect(() => {
-    setActiveServer('vidfast');
+    setActiveServer('videasy');
     setPlayerStatus('loading');
     setPlayerErrorText(null);
     if (mediaType === 'tv') {
@@ -597,8 +597,12 @@ export function WatchPage({
               allowFullScreen
               onLoad={() => setPlayerStatus('loaded')}
               onError={() => {
-                if (activeServer === 'vidfast') {
-                  setActiveServer('videasy');
+                if (activeServer === 'videasy') {
+                  setActiveServer('vidsrc');
+                  setPlayerStatus('loading');
+                  setRetryNonce((n) => n + 1);
+                } else if (activeServer === 'vidsrc') {
+                  setActiveServer('vidfast');
                   setPlayerStatus('loading');
                   setRetryNonce((n) => n + 1);
                 } else {

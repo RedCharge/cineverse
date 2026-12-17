@@ -14,7 +14,7 @@ export interface VidFastTelemetry {
   eventName?: string;
 }
 
-export type StreamServerId = 'vidfast' | 'videasy' | 'vidbolt';
+export type StreamServerId = 'videasy' | 'vidsrc' | 'vidfast' | 'vidbolt';
 
 export interface StreamServerOption {
   id: StreamServerId;
@@ -22,17 +22,19 @@ export interface StreamServerOption {
 }
 
 export const STREAM_SERVERS: StreamServerOption[] = [
+  { id: 'videasy', label: 'Videasy (Fast)' },
+  { id: 'vidsrc', label: 'VidSrc (HD)' },
   { id: 'vidfast', label: 'VidFast' },
-  { id: 'videasy', label: 'VidEasy' },
   { id: 'vidbolt', label: 'VidBolt' },
 ];
 
 export function getServerLabel(server: StreamServerId): string {
-  return STREAM_SERVERS.find((s) => s.id === server)?.label ?? 'VidFast';
+  return STREAM_SERVERS.find((s) => s.id === server)?.label ?? 'Videasy';
 }
 
-export const VIDFAST_ORIGIN = 'https://vidfast.vc';
 export const VIDEASY_ORIGIN = 'https://vidnest.pro';
+export const VIDSRC_ORIGIN = 'https://vidsrc.sh';
+export const VIDFAST_ORIGIN = 'https://vidfast.pro';
 export const VIDBOLT_ORIGIN = 'https://vidbolt.pro';
 export const VIDFAST_IFRAME_ALLOW =
   'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share';
@@ -121,11 +123,18 @@ export function buildServerEmbedUrl(
   const origin =
     server === 'videasy'
       ? VIDEASY_ORIGIN
+      : server === 'vidsrc'
+      ? VIDSRC_ORIGIN
       : server === 'vidbolt'
       ? VIDBOLT_ORIGIN
       : VIDFAST_ORIGIN;
+
   const rawUrl =
-    mediaType === 'tv'
+    server === 'vidsrc'
+      ? mediaType === 'tv'
+        ? `${origin}/embed/tv?tmdb=${tmdbId}&season=${seasonNumber}&episode=${episodeNumber}`
+        : `${origin}/embed/movie?tmdb=${tmdbId}`
+      : mediaType === 'tv'
       ? `${origin}/tv/${tmdbId}/${seasonNumber}/${episodeNumber}`
       : `${origin}/movie/${tmdbId}`;
 
@@ -151,19 +160,21 @@ export function buildVidFastEmbedUrl(input: {
   seasonNumber?: number;
   episodeNumber?: number;
 }): { ok: true; embedUrl: string; params: ValidatedPlaybackParams } | { ok: false; error: string } {
-  return buildServerEmbedUrl('vidfast', input);
+  return buildServerEmbedUrl('videasy', input);
 }
 
 /**
- * Parses optional postMessage progress updates from VidFast or VidEasy.
+ * Parses optional postMessage progress updates from streaming servers.
  */
 export function parseVidFastMessage(event: MessageEvent): VidFastTelemetry | null {
   if (
     event.origin !== VIDFAST_ORIGIN &&
     event.origin !== VIDEASY_ORIGIN &&
+    event.origin !== VIDSRC_ORIGIN &&
     event.origin !== VIDBOLT_ORIGIN &&
     event.origin !== 'https://vidbolt.xyz' &&
-    event.origin !== 'https://videasy.xyz'
+    event.origin !== 'https://videasy.xyz' &&
+    event.origin !== 'https://vidsrc.me'
   ) {
     return null;
   }

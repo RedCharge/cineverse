@@ -12,6 +12,7 @@
    - `/parties/{partyId}/members/{memberId}` requires `memberId == request.auth.uid` to join/leave (or `hostId` to remove), and `role == 'host'` only if `request.auth.uid == party.hostId`.
    - `/parties/{partyId}/messages/{messageId}` requires membership in `/parties/{partyId}/members/$(request.auth.uid)` or being the party `hostId`.
 8. **Notification Delivery**: `/users/{userId}/notifications/{notificationId}` can only be read/updated/deleted by `userId`. Any signed-in user may create a notification for `userId` only if `senderId == request.auth.uid`, `recipientId == userId`, `read == false`, and `createdAt == request.time`.
+9. **Nollywood Read-Only Catalog**: `/nollywood_movies/{videoId}` is strictly server-written (`allow create, update, delete: if false` for clients) and only returns `embeddable == true` records on bounded (`limit <= 60`) list queries or individual gets.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Shadow Field Injection on Profile**: Creating `/users/u1` with `{ ...validProfile, isAdmin: true }` -> `PERMISSION_DENIED`.
@@ -26,3 +27,5 @@
 10. **Non-Member Party Chat Injection**: User `u3` not in `/parties/p1/members` posting to `/parties/p1/messages` -> `PERMISSION_DENIED`.
 11. **Oversized Payload (Denial of Wallet)**: Creating a review with a 5,000-char `comment` or 300-char document ID -> `PERMISSION_DENIED`.
 12. **Fake Notification Read Spoof**: User `u1` creating a notification in `/users/u2/notifications` with `senderId: 'u3'` or `read: true` -> `PERMISSION_DENIED`.
+13. **Client Nollywood Catalog Tampering**: Any client attempting to create/update `/nollywood_movies/abc12345678` or list non-embeddable entries without bounded limit -> `PERMISSION_DENIED`.
+

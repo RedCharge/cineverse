@@ -93,6 +93,36 @@ export function IconMovies({ className = 'w-5 h-5', active = false }: CineIconPr
   );
 }
 
+export function IconNollywood({ className = 'w-5 h-5', active = false }: CineIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="3.25"
+        y="4.75"
+        width="17.5"
+        height="14.5"
+        rx="3.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.14 : 0}
+      />
+      <path
+        d="M7.5 4.75V19.25M16.5 4.75V19.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M10.5 9.25L14.75 12L10.5 14.75V9.25Z"
+        fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function IconTvShows({ className = 'w-5 h-5', active = false }: CineIconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">

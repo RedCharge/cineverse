@@ -564,5 +564,12 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+
+    // Nollywood Server-Synced Catalog (strictly read-only to clients, bounded list queries only)
+    match /nollywood_movies/{videoId} {
+      allow get: if isValidId(videoId) && existing().embeddable == true;
+      allow list: if request.query.limit is int && request.query.limit <= 60 && resource.data.embeddable == true;
+      allow create, update, delete: if false;
+    }
   }
 }

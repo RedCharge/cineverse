@@ -109,4 +109,12 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expected: 'PERMISSION_DENIED',
     description: 'Notification with spoofed senderId or pre-marked read: true is rejected.',
   },
+  {
+    id: 13,
+    name: 'Client Nollywood Catalog Tampering',
+    collectionPath: '/nollywood_movies/ooWFP_nmmrY',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Client write to server-managed nollywood_movies catalog is unconditionally rejected.',
+  },
 ];

@@ -15,6 +15,7 @@ import { OfflineIndicator } from './components/PWAInstallButton';
 import { BrowsePage } from './pages/BrowsePage';
 import { DiscoverPage } from './pages/DiscoverPage';
 import { MoviesPage } from './pages/MoviesPage';
+import { NollywoodPage } from './pages/NollywoodPage';
 import { TvShowsPage } from './pages/TvShowsPage';
 import { WatchlistPage } from './pages/WatchlistPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
@@ -25,6 +26,9 @@ import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DetailsPage } from './pages/DetailsPage';
 import { WatchPage } from './pages/WatchPage';
+import { SearchModal } from './components/SearchModal';
+import { SnowEffect } from './components/SnowEffect';
+
 import {
   fetchWatchPartyById,
   fetchWatchPartyByInviteCode,
@@ -47,6 +51,7 @@ const SIMPLE_PAGES: NavPage[] = [
   'browse',
   'discover',
   'movies',
+  'nollywood',
   'tv',
   'watchlist',
   'coming-soon',
@@ -142,6 +147,7 @@ function CineVerseShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [challengesOpen, setChallengesOpen] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [personModalId, setPersonModalId] = useState<number | null>(null);
 
   const [createPartyState, setCreatePartyState] = useState<{
@@ -364,6 +370,7 @@ function CineVerseShell() {
             onOpenChatWithFriend={handleOpenChatWithFriend}
             onOpenMobileMenu={() => setMobileMenuOpen(true)}
             onOpenAuth={() => setAuthModalOpen(true)}
+            onOpenSearch={() => setSearchModalOpen(true)}
           />
 
           <main ref={mainRef} className="flex-1 overflow-y-auto cine-scroll px-4 sm:px-7 py-6">
@@ -396,6 +403,7 @@ function CineVerseShell() {
                     onRequireAuth={() => setAuthModalOpen(true)}
                   />
                 )}
+                {current.page === 'nollywood' && <NollywoodPage />}
                 {current.page === 'tv' && (
                   <TvShowsPage
                     onSelectMedia={openMediaDetails}
@@ -487,8 +495,17 @@ function CineVerseShell() {
         />
       </div>
 
+      {/* Christmas Snow Effect */}
+      <SnowEffect />
+
       {/* Modals */}
       <AuthGateModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      <SearchModal
+        isOpen={searchModalOpen}
+        onClose={() => setSearchModalOpen(false)}
+        onSelectMedia={openMediaDetails}
+        onNavigateDiscover={() => navigatePage('discover')}
+      />
       <CreatePartyModal
         isOpen={createPartyState.open}
         initialItem={createPartyState.initialItem}
@@ -504,6 +521,7 @@ function CineVerseShell() {
         onSelectMedia={openMediaDetails}
       />
       <OfflineIndicator />
+
     </div>
   );
 }

@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Crown, Flame, LogIn, LogOut, X } from 'lucide-react';
+import { Crown, Flame, LogIn, LogOut, Moon, Search, Sun, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { updateUserPrivateSettings } from '../services/cineverseDb';
 import type { NavPage } from '../types/cineverse';
 import { MediaImage } from './MediaImage';
 import {
@@ -14,12 +16,14 @@ import {
   IconFriends,
   IconMessages,
   IconMovies,
+  IconNollywood,
   IconParties,
   IconProfile,
   IconSettings,
   IconTvShows,
   IconWatchlist,
 } from './CineIcons';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SidebarProps {
   activePage: NavPage;
@@ -40,6 +44,7 @@ const MENU_ITEMS: NavItemConfig[] = [
   { id: 'browse', label: 'Browse', icon: IconBrowse },
   { id: 'discover', label: 'Discover', icon: IconDiscover },
   { id: 'movies', label: 'Movies', icon: IconMovies },
+  { id: 'nollywood', label: 'Nollywood', icon: IconNollywood },
   { id: 'tv', label: 'TV Shows', icon: IconTvShows },
   { id: 'watchlist', label: 'Watchlist', icon: IconWatchlist },
   { id: 'coming-soon', label: 'Coming Soon', icon: IconComingSoon },
@@ -65,6 +70,8 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const { user, authReady, profile, notifications, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const [searchMenuQuery, setSearchMenuQuery] = useState('');
 
   const unreadNotifs = notifications.filter((n) => !n.read).length;
   const unreadMsgs = notifications.filter((n) => !n.read && n.type === 'message').length;
@@ -73,8 +80,8 @@ export function Sidebar({
   const weeklyGoalHours = Math.round((profile?.weeklyGoalMinutes || 360) / 60);
 
   const renderNavSection = (title: string, items: NavItemConfig[]) => (
-    <div className="mb-5">
-      <p className="px-4 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+    <div className="mb-4">
+      <p className="px-4 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
         {title}
       </p>
       <ul className="space-y-0.5">
@@ -97,8 +104,8 @@ export function Sidebar({
                 }}
                 className={`relative w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[13.5px] transition-all duration-150 cursor-pointer ${
                   isActive
-                    ? 'font-semibold text-[#151924] dark:text-white bg-white/80 dark:bg-white/[0.09] shadow-sm border border-white/70 dark:border-white/[0.08]'
-                    : 'font-medium text-slate-600 dark:text-slate-400 hover:text-[#151924] dark:hover:text-white hover:bg-white/45 dark:hover:bg-white/[0.04]'
+                    ? 'font-semibold text-[#151924] dark:text-white bg-white/85 dark:bg-white/[0.12] shadow-sm border border-white/75 dark:border-white/[0.1]'
+                    : 'font-medium text-slate-600 dark:text-slate-400 hover:text-[#151924] hover:bg-white/50 dark:hover:bg-white/[0.05]'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
@@ -127,21 +134,12 @@ export function Sidebar({
   );
 
   const sidebarContent = (
-    <div className="flex flex-col h-full justify-between py-6 px-3 select-none">
+    <div className="flex flex-col h-full justify-between py-6 px-3 select-none overflow-y-auto no-scrollbar">
       <div>
-        <div className="flex items-center justify-between px-3.5 mb-7">
-          <button
-            onClick={() => {
-              onNavigate('browse');
-              onCloseMobile();
-            }}
-            className="flex items-center gap-2 font-display text-[21px] font-extrabold tracking-tight text-[#151924] dark:text-white cursor-pointer"
-          >
-            <IconBrandMark className="w-6 h-6 shrink-0" />
-            <span>
-              RedCharger<span className="text-[#E50914]">.</span>
-            </span>
-          </button>
+        <div className="flex items-center justify-between px-3.5 mb-5">
+          <span className="font-display text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            Navigation Menu
+          </span>
           <button
             onClick={onCloseMobile}
             className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:bg-white/60 dark:hover:bg-white/10 cursor-pointer"
@@ -151,12 +149,32 @@ export function Sidebar({
           </button>
         </div>
 
-        <nav className="overflow-y-auto no-scrollbar max-h-[calc(100vh-300px)]">
+        {/* Search quick access inside hamburger menu */}
+        <div className="px-3 mb-5">
+          <div className="flex items-center h-10 px-3.5 rounded-xl bg-white/70 dark:bg-white/[0.06] border border-white/80 dark:border-white/10">
+            <Search className="w-4 h-4 text-slate-400 shrink-0 mr-2.5" />
+            <input
+              type="text"
+              value={searchMenuQuery}
+              onChange={(e) => setSearchMenuQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchMenuQuery.trim()) {
+                  onNavigate('discover');
+                  onCloseMobile();
+                }
+              }}
+              placeholder="Search movies & shows..."
+              className="w-full bg-transparent text-xs text-[#151924] dark:text-white placeholder:text-slate-400 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <nav>
           {renderNavSection('Menu', MENU_ITEMS)}
           {renderNavSection('Social', SOCIAL_ITEMS)}
           <div className="mb-2">
-            <p className="px-4 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
-              General
+            <p className="px-4 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              General & Preferences
             </p>
             <ul className="space-y-0.5">
               {GENERAL_ITEMS.map((item) => {
@@ -171,8 +189,8 @@ export function Sidebar({
                       }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13.5px] transition-all duration-150 cursor-pointer ${
                         isActive
-                          ? 'font-semibold text-[#151924] dark:text-white bg-white/80 dark:bg-white/[0.09] shadow-sm border border-white/70 dark:border-white/[0.08]'
-                          : 'font-medium text-slate-600 dark:text-slate-400 hover:text-[#151924] dark:hover:text-white hover:bg-white/45 dark:hover:bg-white/[0.04]'
+                          ? 'font-semibold text-[#151924] dark:text-white bg-white/85 dark:bg-white/[0.12] shadow-sm border border-white/75 dark:border-white/[0.1]'
+                          : 'font-medium text-slate-600 dark:text-slate-400 hover:text-[#151924] hover:bg-white/50 dark:hover:bg-white/[0.05]'
                       }`}
                     >
                       <span
@@ -189,6 +207,34 @@ export function Sidebar({
                   </li>
                 );
               })}
+
+              {/* Theme Toggle in Hamburger Menu */}
+              <li>
+                <button
+                  onClick={() => {
+                    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+                    toggleTheme();
+                    if (user) {
+                      updateUserPrivateSettings(user.uid, { theme: nextTheme }).catch(() => {});
+                    }
+                  }}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[13.5px] font-medium text-slate-600 dark:text-slate-400 hover:text-[#151924] dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/[0.05] transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 dark:text-slate-500">
+                      {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                    </span>
+                    <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+                  </span>
+                </button>
+              </li>
+
+              {/* PWA Install inside menu */}
+              <li>
+                <div className="px-3.5 py-1">
+                  <PWAInstallButton />
+                </div>
+              </li>
 
               <li>
                 {!authReady ? (
@@ -290,7 +336,7 @@ export function Sidebar({
   return (
     <>
       {/* Desktop Fixed Glass Sidebar */}
-      <aside className="hidden lg:flex w-[228px] shrink-0 flex-col bg-white/55 dark:bg-[#141519]/65 backdrop-blur-2xl border-r border-white/60 dark:border-white/[0.08]">
+      <aside className="hidden lg:flex w-[240px] shrink-0 flex-col bg-white/55 dark:bg-[#141519]/65 backdrop-blur-2xl border-r border-white/60 dark:border-white/[0.08]">
         {sidebarContent}
       </aside>
 
@@ -298,7 +344,7 @@ export function Sidebar({
       {typeof document !== 'undefined' &&
         createPortal(
           <>
-            {/* Mobile / Tablet Slide-Over Glass Drawer */}
+            {/* Mobile / Tablet Slide-Over Glass Drawer (Hamburger Menu) */}
             <AnimatePresence>
               {mobileOpen && (
                 <motion.div
@@ -314,7 +360,7 @@ export function Sidebar({
                     exit={{ x: '-100%' }}
                     transition={{ type: 'spring', damping: 28, stiffness: 320 }}
                     onClick={(e) => e.stopPropagation()}
-                    className="w-[264px] h-full bg-white/85 dark:bg-[#141519]/90 backdrop-blur-2xl border-r border-white/60 dark:border-white/10 shadow-2xl"
+                    className="w-[280px] h-full bg-white/90 dark:bg-[#12141C]/92 backdrop-blur-3xl border-r border-white/60 dark:border-white/10 shadow-2xl"
                   >
                     {sidebarContent}
                   </motion.aside>
@@ -322,15 +368,15 @@ export function Sidebar({
               )}
             </AnimatePresence>
 
-            {/* Mobile Floating Rounded Glass Dock */}
+            {/* Mobile Floating Rounded Liquid Glass Dock (Matching Reference Image) */}
             <nav
               aria-label="Mobile navigation"
-              style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
-              className="lg:hidden fixed left-3 right-3 z-40 mx-auto max-w-md h-[62px] rounded-[24px] glass-dock grid grid-cols-5 items-center px-1.5"
+              style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)' }}
+              className="lg:hidden fixed left-4 right-4 z-40 mx-auto max-w-md h-[68px] rounded-[32px] glass-dock grid grid-cols-5 items-center px-2"
             >
               {[
-                { id: 'browse' as NavPage, label: 'Browse', icon: IconBrowse },
-                { id: 'discover' as NavPage, label: 'Discover', icon: IconDiscover },
+                { id: 'browse' as NavPage, label: 'Home', icon: IconBrowse },
+                { id: 'discover' as NavPage, label: 'Feed', icon: IconDiscover },
                 { id: 'watchlist' as NavPage, label: 'Watchlist', icon: IconWatchlist },
                 { id: 'parties' as NavPage, label: 'Parties', icon: IconParties },
                 { id: 'profile' as NavPage, label: 'Profile', icon: IconProfile },
@@ -341,13 +387,13 @@ export function Sidebar({
                   <button
                     key={tab.id}
                     onClick={() => onNavigate(tab.id)}
-                    className={`min-h-[46px] mx-0.5 rounded-[18px] flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
+                    className={`h-[52px] mx-0.5 rounded-[22px] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#E50914]/12 text-[#E50914] shadow-inner'
+                        ? 'bg-white/85 dark:bg-white/[0.18] text-[#151924] dark:text-white shadow-md border border-white/90 dark:border-white/25 scale-105'
                         : 'text-slate-500 dark:text-slate-400 hover:text-[#151924] dark:hover:text-white'
                     }`}
                   >
-                    <Icon className="w-[21px] h-[21px]" active={isActive} />
+                    <Icon className="w-[20px] h-[20px]" active={isActive} />
                     <span className="text-[10px] font-semibold leading-none">{tab.label}</span>
                   </button>
                 );

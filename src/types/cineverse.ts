@@ -5,6 +5,7 @@ export type NavPage =
   | 'browse'
   | 'discover'
   | 'movies'
+  | 'nollywood'
   | 'tv'
   | 'watchlist'
   | 'coming-soon'
@@ -314,4 +315,59 @@ export interface NotificationItem {
   refId: string;
   read: boolean;
   createdAt: unknown;
+}
+
+export type NollywoodCategory =
+  | 'latest'
+  | 'popular'
+  | 'drama'
+  | 'comedy'
+  | 'action'
+  | 'romance';
+
+export interface NollywoodChannelInfo {
+  channelId: string;
+  name: string;
+  handle: string;
+  specialty: NollywoodCategory[];
+  verified: boolean;
+}
+
+export interface NollywoodMovieItem {
+  videoId: string;
+  title: string;
+  description: string;
+  channelId: string;
+  channelTitle: string;
+  publishedAt: string;
+  thumbnailUrl: string;
+  thumbnailHighUrl: string;
+  durationSeconds: number;
+  durationFormatted: string;
+  viewCount: number;
+  likeCount: number;
+  categories: NollywoodCategory[];
+  tags: string[];
+  embeddable: boolean;
+  privacyStatus: string;
+  sourceType: 'channel_upload' | 'youtube_search';
+  updatedAt: string;
+}
+
+export interface NollywoodCatalogResponse {
+  configured: boolean;
+  source: 'youtube_api' | 'firestore_cache' | 'unconfigured';
+  quotaLimited: boolean;
+  lastSyncedAt: string | null;
+  channels: NollywoodChannelInfo[];
+  movies: NollywoodMovieItem[];
+  message?: string;
+}
+
+export interface NollywoodVerifyResponse {
+  videoId: string;
+  embeddable: boolean;
+  title?: string;
+  authorName?: string;
+  reason?: string;
 }
